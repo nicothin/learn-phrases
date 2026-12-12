@@ -1,12 +1,10 @@
-import { CEFR_VALUES, POS_VALUES } from '../../../constants';
+import { CEFR_VALUES, DEFAULT_KNOWLEDGE_LEVEL, KNOWLEDGE_LEVEL_VALUES, POS_VALUES } from '../../../constants';
 import { isStringArray } from '../../../shared/helpers/isStringArray';
 import type { Meaning, PartOfSpeech } from '../../../types';
 
-const KNOWLEDGE_LVL_VALUES = new Set([1, 2, 3, 4, 5, 6, 7, 8]);
-
 const isValidTimestamp = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0;
 
-export const makeValidMeaning = (raw: unknown, validPhraseIds: Set<string>): Meaning | null => {
+export const makeValidMeaning = (raw: unknown): Meaning | null => {
   if (!(raw !== null && typeof raw === 'object' && !Array.isArray(raw))) return null;
 
   const { lemma, translation, description, pos, cefrLevel, exampleIds, id, knowledgeLvl, showAfterTimestamp, lastShowTimestamp } = raw as {
@@ -27,9 +25,10 @@ export const makeValidMeaning = (raw: unknown, validPhraseIds: Set<string>): Mea
   if (!POS_VALUES.includes(pos as PartOfSpeech)) return null;
   if (typeof cefrLevel !== 'string' || !CEFR_VALUES.has(cefrLevel)) return null;
 
-  const filteredExampleIds: string[] = isStringArray(exampleIds)
-    ? exampleIds.filter((id): id is string => validPhraseIds.has(id))
-    : [];
+  // References are filtered against the DB when the plan is applied (I9).
+  // Keeping ids from the file lets meanings-only backups keep links to
+  // phrases that already exist in the database (T8).
+  const resolvedExampleIds: string[] = isStringArray(exampleIds) ? [...exampleIds] : [];
 
   return {
     id: typeof id === 'string' && id.trim() !== '' ? id.trim() : crypto.randomUUID(),
@@ -37,9 +36,9 @@ export const makeValidMeaning = (raw: unknown, validPhraseIds: Set<string>): Mea
     translation: translation.trim(),
     pos: pos as PartOfSpeech,
     cefrLevel: cefrLevel as Meaning['cefrLevel'],
-    exampleIds: filteredExampleIds,
+    exampleIds: resolvedExampleIds,
     description: typeof description === 'string' && description.trim() !== '' ? description.trim() : undefined,
-    knowledgeLvl: KNOWLEDGE_LVL_VALUES.has(knowledgeLvl as number) ? (knowledgeLvl as Meaning['knowledgeLvl']) : 1,
+    knowledgeLvl: KNOWLEDGE_LEVEL_VALUES.has(knowledgeLvl as number) ? (knowledgeLvl as Meaning['knowledgeLvl']) : DEFAULT_KNOWLEDGE_LEVEL,
     showAfterTimestamp: isValidTimestamp(showAfterTimestamp) ? showAfterTimestamp : Date.now(),
     lastShowTimestamp: isValidTimestamp(lastShowTimestamp) ? lastShowTimestamp : undefined,
   };

@@ -29,6 +29,7 @@ export const validateJson = (text: string): JsonValidationResult => {
     phrases?: unknown[];
     meta?: {
       version?: unknown;
+      kind?: unknown;
     };
   };
 
@@ -44,8 +45,8 @@ export const validateJson = (text: string): JsonValidationResult => {
   }
 
   const log: Log[] = [];
-  // First validate phrases and collect valid phrase IDs
-  const validPhraseIds = new Set<string>();
+  // First validate phrases, then meanings. Reference filtering happens when the
+  // import plan is applied against the database (I9, T8).
   const phrases: ExamplePhrase[] = [];
 
   if (hasPhrases) {
@@ -53,7 +54,6 @@ export const validateJson = (text: string): JsonValidationResult => {
       const valid = makeValidPhrase(item);
       if (valid) {
         phrases.push(valid);
-        validPhraseIds.add(valid.id);
       } else {
         log.push({
           type: 'ERROR',
@@ -64,12 +64,14 @@ export const validateJson = (text: string): JsonValidationResult => {
     }
   }
 
-  // Validate meanings, passing the set of valid phrase IDs for filtering exampleIds
+  // Validate meanings without filtering exampleIds here: references are
+  // resolved against the file phrases plus the database when the plan is
+  // applied (I9, T8).
   const meanings: Meaning[] = [];
 
   if (hasMeanings) {
     for (const [index, item] of (raw.meanings ?? []).entries()) {
-      const valid = makeValidMeaning(item, validPhraseIds);
+      const valid = makeValidMeaning(item);
       if (valid) {
         meanings.push(valid);
       } else {
@@ -90,7 +92,12 @@ export const validateJson = (text: string): JsonValidationResult => {
       : '';
 
   const data: ExportData = {
-    meta: { version: metaVersion },
+    meta: {
+      version: metaVersion,
+      ...(raw.meta !== null && typeof raw.meta === 'object' && raw.meta.kind === 'backup'
+        ? { kind: 'backup' as const }
+        : {}),
+    },
     meanings,
     phrases,
   };

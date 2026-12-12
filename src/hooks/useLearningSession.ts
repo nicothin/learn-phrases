@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
+import { indexPhrases, resolveItems } from '../domain/session';
 import { useStore } from '../services/store';
 import { useSessionStore } from '../services/store/sessionStore';
 import type { LearningItem } from '../types';
@@ -11,17 +12,28 @@ interface UseLearningSessionResult {
 }
 
 export function useLearningSession(): UseLearningSessionResult {
-  const isHydrated = useStore((s) => s.isHydrated);
-  const sessionId = useSessionStore((s) => s.sessionId);
-  const items = useSessionStore((s) => s.items);
-  const generate = useSessionStore((s) => s.generate);
-  const refresh = useSessionStore((s) => s.refresh);
+  const isHydrated = useStore((state) => state.isHydrated);
+  const meanings = useStore((state) => state.meanings);
+  const phrases = useStore((state) => state.phrases);
+  const session = useSessionStore((state) => state.session);
+  const generate = useSessionStore((state) => state.generate);
+  const refresh = useSessionStore((state) => state.refresh);
+
+  const items = useMemo(() => {
+    if (!session) return [];
+
+    return resolveItems(
+      session,
+      new Map(Object.entries(meanings)),
+      indexPhrases(Object.values(phrases)),
+    );
+  }, [session, meanings, phrases]);
 
   useEffect(() => {
-    if (isHydrated && sessionId === null) {
+    if (isHydrated && !session) {
       generate();
     }
-  }, [isHydrated, sessionId, generate]);
+  }, [isHydrated, session, generate]);
 
-  return { sessionId, items, isLoading: !isHydrated, refresh };
+  return { sessionId: session?.id ?? null, items, isLoading: !isHydrated, refresh };
 }

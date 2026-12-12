@@ -3,19 +3,32 @@ import { Modal, Button, InputText } from '@shared/components';
 import type { InputTextHandle } from '@shared/components';
 import { useUIStore } from '../../services/store/uiStore';
 import { useStore } from '../../services/store';
-import { parseImportText, findExistingMeaning, mergeMeaning } from './importParser';
-import type { ImportConflict } from './importParser';
-import { saveMeaning, savePhrase } from '../../services/store/mutations';
+import { applyImport } from '../../services/store/commands';
+import { IMPORT_ERROR_CODE, formatImportSummary, makeImportError, planImport } from '../../domain/import';
+import type { ImportError } from '../../domain/import';
+import { parseImportText } from './importParser';
+import type { BlockError } from './importParser';
 import { notification, NOTIFICATION_TYPE } from '../../services/notification';
-import type { Meaning, ExamplePhrase } from '../../types';
 
 import './ImportModal.css';
 
-function buildErrorText(errors: { blockIndex: number; error: string; rawText: string }[]): string {
-  return errors
-    .map((e) => `# Block ${e.blockIndex + 1}: ${e.error}\n${e.rawText}`)
-    .join('\n\n');
-}
+const toImportError = (error: BlockError): ImportError => (
+  makeImportError(IMPORT_ERROR_CODE.PARSE, error.error, {
+    blockIndex: error.blockIndex,
+    rawText: error.rawText,
+  })
+);
+
+const buildErrorText = (errors: ImportError[]): string => (
+  errors
+    .map((error) => {
+      const blockLabel = error.blockIndex === undefined ? '' : `# Block ${error.blockIndex + 1}: `;
+      const rawText = error.rawText ? `\n${error.rawText}` : '';
+
+      return `${blockLabel}${error.message}${rawText}`;
+    })
+    .join('\n\n')
+);
 
 export function ImportModal() {
   const setImportModalOpen = useUIStore((s) => s.setImportModalOpen);
@@ -32,92 +45,46 @@ export function ImportModal() {
   }, [setImportModalOpen]);
 
   const handleImport = useCallback(async () => {
-    const { meanings: parsedMeanings, errors } = parseImportText(text);
-    const storeMeanings = useStore.getState().meanings;
-    const conflicts: ImportConflict[] = [];
+    const { meanings: entries, errors: parseErrors } = parseImportText(text);
+    const { meanings, phrases } = useStore.getState();
 
-    const processMeanings = async () => {
-      for (const m of parsedMeanings) {
-        const phraseIds: string[] = [];
-
-        for (const ex of m.examples) {
-          const phrase: ExamplePhrase = {
-            id: crypto.randomUUID(),
-            text: ex.text,
-            translation: ex.translation,
-          };
-          await savePhrase(phrase);
-          phraseIds.push(phrase.id);
-        }
-
-        const existing = findExistingMeaning({ meanings: storeMeanings, lemma: m.lemma, pos: m.pos });
-
-        if (existing) {
-          conflicts.push({ existing, incoming: m });
-          await saveMeaning(mergeMeaning({ existing, incoming: m, newExampleIds: phraseIds }));
-        } else {
-          const meaning: Meaning = {
-            id: crypto.randomUUID(),
-            lemma: m.lemma,
-            translation: m.translation,
-            description: m.description,
-            pos: m.pos,
-            cefrLevel: m.cefrLevel,
-            exampleIds: phraseIds,
-            knowledgeLvl: 1,
-            showAfterTimestamp: Date.now(),
-          };
-          await saveMeaning(meaning);
-        }
-      }
-    };
-
-    if (errors.length > 0) {
-      const importedCount = parsedMeanings.length;
-
-      if (importedCount > 0) {
-        setIsSubmitting(true);
-        try {
-          await processMeanings();
-        } catch (error) {
-          const message = error instanceof Error ? error.message : 'Unknown error';
-          notification.add({
-            text: 'Save error',
-            type: NOTIFICATION_TYPE.ERROR,
-            description: message,
-          });
-          setIsSubmitting(false);
-          return;
-        }
-        setIsSubmitting(false);
-      }
-
-      setText(buildErrorText(errors));
-
-      notification.add({
-        text: `${importedCount} meaning(s) imported. ${errors.length} block(s) with errors shown above.`,
-        type: NOTIFICATION_TYPE.SUCCESS,
-      });
-
+    if (entries.length === 0 && parseErrors.length > 0) {
+      setText(buildErrorText(parseErrors.map(toImportError)));
       inputRef.current?.focus();
-
-      if (conflicts.length > 0) {
-        console.warn('Import conflicts:', conflicts);
-      }
-
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      await processMeanings();
+      const plan = planImport({
+        entries,
+        currentMeanings: Object.values(meanings),
+        currentPhrases: Object.values(phrases),
+      });
+      const errors = [...parseErrors.map(toImportError), ...plan.errors];
+      const result = await applyImport({ ...plan, errors });
+      const summary = formatImportSummary(result);
+      const conflictDescription = result.translationConflicts > 0
+        ? `${result.translationConflicts} translation conflict(s): existing translations were kept.`
+        : undefined;
+
+      if (result.errors.length > 0) {
+        setText(buildErrorText(result.errors));
+        notification.add({
+          text: `${summary}. ${result.errors.length} block(s) with errors.`,
+          type: NOTIFICATION_TYPE.ERROR,
+          description: conflictDescription,
+        });
+        inputRef.current?.focus();
+        return;
+      }
 
       notification.add({
-        text: `${parsedMeanings.length} meaning(s) imported successfully.`,
+        text: `${summary}.`,
         type: NOTIFICATION_TYPE.SUCCESS,
+        description: conflictDescription,
       });
-
       setImportModalOpen(false);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
@@ -128,10 +95,6 @@ export function ImportModal() {
       });
     } finally {
       setIsSubmitting(false);
-    }
-
-    if (conflicts.length > 0) {
-      console.warn('Import conflicts:', conflicts);
     }
   }, [text, setImportModalOpen]);
 

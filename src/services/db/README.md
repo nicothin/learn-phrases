@@ -1,40 +1,41 @@
 # DB — IndexedDB persistence layer
 
-Opens a single IndexedDB database (`lp4`, version 1) with three object stores: `meanings`, `phrases`, `settings`. Provides low-level CRUD utilities and typed repositories for each entity.
+Opens a single IndexedDB database (`lp4`, version 1) with three object stores: `meanings`, `phrases`, `settings`. Exposes the low-level primitives used by the repository adapter and settings.
+
+Entity reads/writes go through `src/services/repository` (see `EntityRepository`). This folder only owns the connection, transactions, migrations, and settings.
 
 ## Usage
 
 ```ts
-import { openDB, getDB, getAll, get, put, remove } from './connection';
-import { getAllPhrases, savePhrase, deletePhrase } from './phraseRepo';
-import { getAllMeanings, saveMeaning, deleteMeaning } from './meaningRepo';
+import { getDB, runTx, requestToPromise, closeDB } from './connection';
 import { getSettings, saveSettings } from './settingsRepo';
 ```
 
-### Low-level
+### Transactions
 
 ```ts
-const db = await getDB();
-const meanings = await getAll<Meaning>('meanings');
-const meaning = await get<Meaning>('meanings', id);
-await put('meanings', meaning);
-await remove('meanings', id);
+const meaning = await runTx(['meanings', 'phrases'], 'readwrite', async (tx) => {
+  const store = tx.objectStore('meanings');
+  const current = await requestToPromise(store.get(id));
+  const next = { ...current, translation: 'new' };
+
+  await requestToPromise(store.put(next));
+
+  return next;
+});
 ```
 
-### Repositories
+`runTx` resolves on `transaction.oncomplete` and rejects on `onerror`/`onabort`. A promise that resolves on `request.onsuccess` is not considered a committed write.
 
-```ts
-await savePhrase(phrase);
-await deletePhrase(phraseId);
-const phrases = await getAllPhrases();
+### Connection
 
-await saveMeaning(meaning);
-await deleteMeaning(meaningId);
-const meanings = await getAllMeanings();
+- `dbPromise` is reset when opening fails, so the next call retries.
+- `onversionchange` closes the connection and resets the cache.
+- `closeDB()` closes the cached connection (used by tests).
 
-const settings = await getSettings();
-await saveSettings({ theme: 'dark', ... });
-```
+### Migrations
+
+`DB_VERSION` and `MIGRATIONS` live in `connection.ts`. Migrations run in order inside `onupgradeneeded`; the base schema is created for a fresh database. The set is empty while the schema stays at version 1.
 
 ## API
 
@@ -42,15 +43,12 @@ await saveSettings({ theme: 'dark', ... });
 |---|---|---|
 | `openDB()` | `Promise<IDBDatabase>` | Create/open connection |
 | `getDB()` | `Promise<IDBDatabase>` | Lazy singleton connection |
+| `closeDB()` | `Promise<void>` | Close and forget the cached connection |
+| `runTx(stores, mode, fn)` | `Promise<T>` | Transaction resolving on commit |
+| `requestToPromise(request)` | `Promise<T>` | Request result as a promise |
 | `getAll<T>(storeName)` | `Promise<T[]>` | Read all records |
 | `get<T>(storeName, id)` | `Promise<T \| undefined>` | Read one record by id |
-| `put<T>(storeName, value)` | `Promise<void>` | Insert or update |
-| `remove(storeName, id)` | `Promise<void>` | Delete by id |
-| `getAllPhrases()` | `Promise<ExamplePhrase[]>` | All phrases |
-| `savePhrase(phrase)` | `Promise<void>` | Persist a phrase |
-| `deletePhrase(id)` | `Promise<void>` | Delete a phrase |
-| `getAllMeanings()` | `Promise<Meaning[]>` | All meanings |
-| `saveMeaning(meaning)` | `Promise<void>` | Persist a meaning |
-| `deleteMeaning(id)` | `Promise<void>` | Delete a meaning |
+| `put<T>(storeName, value)` | `Promise<void>` | Insert or update after commit |
+| `remove(storeName, id)` | `Promise<void>` | Delete after commit |
 | `getSettings()` | `Promise<SettingsRecord \| undefined>` | User settings |
 | `saveSettings(settings)` | `Promise<void>` | Persist settings |

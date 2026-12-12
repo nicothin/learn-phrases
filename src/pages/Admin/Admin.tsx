@@ -1,19 +1,24 @@
 import { useState, useRef } from 'react';
 import { useStore } from '../../services/store';
 import { useUIStore } from '../../services/store/uiStore';
-import { deletePhrase, saveMeaning, savePhrase } from '../../services/store/mutations';
+import { applyImport, deletePhrase } from '../../services/store/commands';
 import { MeaningCard } from '../../components/MeaningCard/MeaningCard';
 import { ExamplePhraseCard } from '../../components/ExamplePhraseCard/ExamplePhraseCard';
 import { AddEntityButton } from './components/AddEntityButton';
 import { Button, InputText, Icon, Pagination, Confirm } from '@shared/components';
-import { exportDB } from '../../services/fileService';
+import { exportBackup } from '../../services/fileService';
 import { validateJson } from '../../services/jsonValidation';
+import {
+  IMPORT_ERROR_CODE,
+  checkVersionCompatibility,
+  formatImportSummary,
+  makeImportError,
+  planBackupImport,
+} from '../../domain/import';
+import type { ImportError } from '../../domain/import';
 import { notification, NOTIFICATION_TYPE } from '../../services/notification';
-import type { ExamplePhrase } from '../../types';
-import type { ExportData } from '../../types';
-import { findExistingMeaning } from '../../components/ImportModal/importParser';
-import type { ImportConflict } from '../../components/ImportModal/importParser';
-import { formatTimestamp } from '../../services/fileService/helpers/formatTimestamp';
+import type { ExamplePhrase, Log } from '../../types';
+import { version } from '../../../package.json';
 
 import './Admin.css';
 
@@ -26,28 +31,9 @@ const GRID_TEMPLATE_PHRASES = 'repeat(auto-fill, minmax(360px, 1fr))';
 
 type Mode = typeof MODE_MEANINGS | typeof MODE_PHRASES;
 
-const downloadBackup = () => {
-  const { meanings, phrases } = useStore.getState();
-
-  const data: ExportData = {
-    meta: { version: 'backup' },
-    meanings: Object.values(meanings),
-    phrases: Object.values(phrases),
-  };
-
-  const json = JSON.stringify(data, null, 2);
-  const blob = new Blob([json], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-
-  const filename = `learn-phrases_${formatTimestamp(new Date())}_backup_before_import.json`;
-
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-
-  URL.revokeObjectURL(url);
-};
+const toImportError = (log: Log): ImportError => (
+  makeImportError(IMPORT_ERROR_CODE.VALIDATION, log.message, { details: log.details })
+);
 
 export function Admin() {
   const meanings = useStore((s) => s.meanings);
@@ -81,10 +67,10 @@ export function Admin() {
 
     try {
       const text = await file.text();
-      const result = validateJson(text);
+      const validation = validateJson(text);
 
-      if (!result.data) {
-        for (const log of result.log) {
+      if (!validation.data) {
+        for (const log of validation.log) {
           notification.add({
             text: log.message,
             type: NOTIFICATION_TYPE.ERROR,
@@ -94,62 +80,56 @@ export function Admin() {
         return;
       }
 
-      await downloadBackup();
+      const versionCheck = checkVersionCompatibility({
+        fileVersion: validation.data.meta.version,
+        currentVersion: version,
+      });
 
-      const storeMeanings = useStore.getState().meanings;
-      const conflicts: ImportConflict[] = [];
-
-      for (const incoming of result.data.meanings) {
-        const existing = findExistingMeaning({ meanings: storeMeanings, lemma: incoming.lemma, pos: incoming.pos });
-
-        if (existing) {
-          conflicts.push({
-            existing,
-            incoming: {
-              lemma: incoming.lemma,
-              translation: incoming.translation,
-              pos: incoming.pos,
-              cefrLevel: incoming.cefrLevel,
-              examples: [],
-            },
-          });
-        }
-
-        await saveMeaning(incoming);
-      }
-
-      for (const phrase of result.data.phrases) {
-        await savePhrase(phrase);
-      }
-
-      const { meanings, phrases } = result.data;
-
-      if (result.log.length > 0) {
+      if (!versionCheck.ok) {
         notification.add({
-          text: `Imported ${meanings.length} meaning(s) and ${phrases.length} phrase(s) with ${result.log.length} error(s).`,
-          type: NOTIFICATION_TYPE.SUCCESS,
+          text: 'Import rejected',
+          type: NOTIFICATION_TYPE.ERROR,
+          description: versionCheck.message,
         });
-        for (const log of result.log) {
-          notification.add({
-            text: log.message,
-            type: NOTIFICATION_TYPE.ERROR,
-            description: log.details,
-          });
-        }
-      } else {
-        notification.add({
-          text: `Imported ${meanings.length} meaning(s) and ${phrases.length} phrase(s).`,
-          type: NOTIFICATION_TYPE.SUCCESS,
-        });
+        return;
       }
 
-      if (conflicts.length > 0) {
-        console.warn('Import conflicts:', conflicts);
+      const { meanings, phrases } = useStore.getState();
+      const plan = planBackupImport({
+        data: validation.data,
+        currentMeanings: Object.values(meanings),
+        currentPhrases: Object.values(phrases),
+      });
+      const errors = [...validation.log.map(toImportError), ...plan.errors];
+
+      exportBackup({ filenameSuffix: 'backup_before_import' });
+
+      const result = await applyImport({ ...plan, errors });
+      const summary = formatImportSummary(result);
+      const description = [
+        versionCheck.message,
+        result.translationConflicts > 0
+          ? `${result.translationConflicts} translation conflict(s): existing translations were kept.`
+          : undefined,
+      ].filter(Boolean).join(' ') || undefined;
+
+      notification.add({
+        text: `${summary}.`,
+        type: NOTIFICATION_TYPE.SUCCESS,
+        description,
+      });
+
+      for (const error of result.errors) {
+        notification.add({
+          text: error.message,
+          type: NOTIFICATION_TYPE.ERROR,
+          description: error.details,
+        });
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
       notification.add({
-        text: 'File read error',
+        text: 'File import error',
         type: NOTIFICATION_TYPE.ERROR,
         description: message,
       });
@@ -253,7 +233,7 @@ export function Admin() {
             <Icon name="trash" />
           </Button>
         )}
-        <Button circle variant="secondary" onClick={exportDB} aria-label="Export DB" title="Export All">
+        <Button circle variant="secondary" onClick={() => exportBackup()} aria-label="Export DB" title="Export All">
           <Icon name="export" />
         </Button>
         <Button circle variant="secondary" onClick={handleImportFile} aria-label="Import from file" title="Import from file">

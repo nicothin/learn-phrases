@@ -1,13 +1,16 @@
 import { useState, useCallback } from 'react';
-import type { Meaning } from '../../types';
-import { saveMeaning, deleteMeaning } from '../../services/store/mutations';
+import { findMeaningIdentityConflict } from '../../domain/identity';
+import { createMeaning, deleteMeaning, updateMeaning } from '../../services/store/commands';
+import { useStore } from '../../services/store';
 import { useUIStore } from '../../services/store/uiStore';
 import { notification, NOTIFICATION_TYPE } from '../../services/notification';
+import { DEFAULT_CEFR_LEVEL, DEFAULT_KNOWLEDGE_LEVEL, DEFAULT_POS } from '../../constants';
+import type { Meaning } from '../../types';
 
 const DEFAULTS: Partial<Meaning> = {
-  pos: 'noun',
-  cefrLevel: 'A1',
-  knowledgeLvl: 1,
+  pos: DEFAULT_POS,
+  cefrLevel: DEFAULT_CEFR_LEVEL,
+  knowledgeLvl: DEFAULT_KNOWLEDGE_LEVEL,
   exampleIds: [],
 };
 
@@ -55,12 +58,14 @@ export function useMeaningForm(initial: Partial<Meaning>): UseMeaningFormResult 
 
   const handleSave = useCallback(async () => {
     const newErrors: FormErrors = {};
+    const lemma = formData.lemma?.trim() ?? '';
+    const translation = formData.translation?.trim() ?? '';
 
-    if (!formData.lemma?.trim()) {
+    if (!lemma) {
       newErrors.lemma = 'Required';
     }
 
-    if (!formData.translation?.trim()) {
+    if (!translation) {
       newErrors.translation = 'Required';
     }
 
@@ -69,22 +74,42 @@ export function useMeaningForm(initial: Partial<Meaning>): UseMeaningFormResult 
       return;
     }
 
+    const pos = formData.pos ?? DEFAULTS.pos!;
+    const conflict = findMeaningIdentityConflict({
+      meanings: Object.values(useStore.getState().meanings),
+      lemma,
+      pos,
+      excludeId: initialId,
+    });
+
+    if (conflict) {
+      setErrors({ lemma: `"${conflict.lemma}" (${conflict.pos}) already exists` });
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      const meaning: Meaning = {
-        id: isEditing ? initialId! : crypto.randomUUID(),
-        lemma: formData.lemma!.trim(),
-        pos: formData.pos ?? DEFAULTS.pos!,
-        translation: formData.translation!.trim(),
+      const base: Omit<Meaning, 'id' | 'lastShowTimestamp'> = {
+        lemma,
+        translation,
         description: formData.description?.trim() || undefined,
+        pos,
         cefrLevel: formData.cefrLevel ?? DEFAULTS.cefrLevel!,
         exampleIds: formData.exampleIds ?? DEFAULTS.exampleIds!,
         knowledgeLvl: formData.knowledgeLvl ?? DEFAULTS.knowledgeLvl!,
-        showAfterTimestamp: formData.showAfterTimestamp ?? Date.now(),
+        showAfterTimestamp: formData.showAfterTimestamp,
       };
 
-      await saveMeaning(meaning);
+      if (isEditing && initialId) {
+        await updateMeaning(initialId, base);
+      } else {
+        await createMeaning({
+          ...base,
+          showAfterTimestamp: base.showAfterTimestamp ?? Date.now(),
+        });
+      }
+
       notification.add({
         text: isEditing ? 'Meaning updated' : 'Meaning added',
         type: NOTIFICATION_TYPE.SUCCESS,

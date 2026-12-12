@@ -1,18 +1,5 @@
-import type { Meaning, PartOfSpeech } from '../../types';
-
-export interface ParsedExample {
-  text: string;
-  translation: string;
-}
-
-export interface ParsedMeaning {
-  lemma: string;
-  translation: string;
-  description?: string;
-  pos: PartOfSpeech;
-  cefrLevel: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
-  examples: ParsedExample[];
-}
+import { CEFR_VALUES, POS_VALUES, type CefrLevel, type PartOfSpeech } from '../../constants';
+import type { ParsedExample, ParsedMeaning } from '../../domain/import';
 
 export interface BlockError {
   blockIndex: number;
@@ -24,18 +11,6 @@ export interface ImportParseResult {
   meanings: ParsedMeaning[];
   errors: BlockError[];
 }
-
-export interface ImportConflict {
-  existing: Meaning;
-  incoming: ParsedMeaning;
-}
-
-const POS_VALUES: PartOfSpeech[] = [
-  'noun', 'verb', 'adjective', 'adverb',
-  'pronoun', 'preposition', 'conjunction', 'interjection',
-];
-
-const CEFR_VALUES: ReadonlySet<string> = new Set(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']);
 
 const DESC_MARKER = '=';
 const DESC_PLACEHOLDER_PREFIX = '\x00DESC_';
@@ -206,40 +181,10 @@ export function parseImportText(text: string): ImportParseResult {
       translation,
       description,
       pos,
-      cefrLevel: cefrLevel as 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2',
+      cefrLevel: cefrLevel as CefrLevel,
       examples,
     });
   }
 
   return { meanings, errors };
 }
-
-export const findExistingMeaning = ({
-  meanings,
-  lemma,
-  pos,
-}: {
-  meanings: Record<string, Meaning>;
-  lemma: string;
-  pos: PartOfSpeech;
-}): Meaning | undefined => (
-  Object.values(meanings).find((m) => m.lemma === lemma && m.pos === pos)
-);
-
-export const mergeMeaning = ({
-  existing,
-  incoming,
-  newExampleIds,
-}: {
-  existing: Meaning;
-  incoming: ParsedMeaning;
-  newExampleIds: string[];
-}): Meaning => ({
-  ...existing,
-  lemma: incoming.lemma,
-  translation: incoming.translation,
-  description: incoming.description ?? existing.description,
-  pos: incoming.pos,
-  cefrLevel: incoming.cefrLevel,
-  exampleIds: newExampleIds,
-});

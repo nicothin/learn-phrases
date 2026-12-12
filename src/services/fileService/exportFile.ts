@@ -3,11 +3,21 @@ import type { ExportData } from '../../types';
 import { version } from '../../../package.json';
 import { formatTimestamp } from './helpers/formatTimestamp';
 
-const getExportJson = (): string => {
+export type ExportOptions = {
+  filenameSuffix?: string;
+};
+
+const buildFilename = (date: Date, filenameSuffix?: string): string => {
+  const suffix = filenameSuffix ? `_${filenameSuffix}` : '';
+
+  return `learn-phrases_${formatTimestamp(date)}${suffix}.json`;
+};
+
+export const getExportJson = (): string => {
   const { meanings, phrases } = useStore.getState();
 
   const data: ExportData = {
-    meta: { version },
+    meta: { version, kind: 'backup' },
     meanings: Object.values(meanings),
     phrases: Object.values(phrases),
   };
@@ -15,20 +25,15 @@ const getExportJson = (): string => {
   return JSON.stringify(data, null, 2);
 };
 
-const exportDB = () => {
+export const exportBackup = ({ filenameSuffix }: ExportOptions = {}): void => {
   const json = getExportJson();
   const blob = new Blob([json], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
 
-  const timestamp = formatTimestamp(new Date());
-  const filename = `learn-phrases_${timestamp}.json`;
-
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = filename;
+  anchor.download = buildFilename(new Date(), filenameSuffix);
   anchor.click();
 
   URL.revokeObjectURL(url);
 };
-
-export { exportDB, getExportJson };

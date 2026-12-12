@@ -2,9 +2,7 @@ import {
   forwardRef,
   useImperativeHandle,
   useState,
-  useEffect,
   useCallback,
-  useRef,
   type ReactNode,
   type Ref,
 } from 'react';
@@ -16,19 +14,25 @@ export interface CarouselSliderProps<T> {
   renderItem: (item: T) => ReactNode;
   className?: string;
   onGoToNext?: (current: T, next: T | null) => void;
-  onGoToPrev?: (current: T, next: T | null) => void;
+  onGoToPrev?: (current: T, prev: T | null) => void;
   onIndexChange?: (index: number) => void;
+  activeIndex?: number;
   loop?: boolean;
 }
 
 export interface CarouselSliderHandle<T = unknown> {
   goToNext: () => T | undefined;
   goToPrev: () => T | undefined;
+  goToIndex: (index: number) => T | undefined;
   readonly activeIndex: number;
   readonly canGoNext: boolean;
   readonly canGoPrev: boolean;
   readonly currentItem: T;
 }
+
+const clampIndex = (index: number, length: number): number => (
+  Math.min(Math.max(index, 0), Math.max(0, length - 1))
+);
 
 function CarouselSliderInner<T>(
   props: CarouselSliderProps<T>,
@@ -41,87 +45,93 @@ function CarouselSliderInner<T>(
     onGoToNext,
     onGoToPrev,
     onIndexChange,
+    activeIndex: controlledIndex,
     loop = true,
   } = props;
 
-  const [activeIndex, setActiveIndex] = useState(0);
-  const activeIndexRef = useRef(activeIndex);
+  const [uncontrolledIndex, setUncontrolledIndex] = useState(0);
 
-  useEffect(() => {
-    activeIndexRef.current = activeIndex;
-  }, [activeIndex]);
+  const actualIndex = clampIndex(controlledIndex ?? uncontrolledIndex, items.length);
+  const prevIndex = getPrevIndex(actualIndex, items.length, loop);
+  const nextIndex = getNextIndex(actualIndex, items.length, loop);
 
-  const prevIndex = getPrevIndex(activeIndex, items.length, loop);
-  const nextIndex = getNextIndex(activeIndex, items.length, loop);
-
-  const currentItem = items[activeIndex] as T | undefined;
+  const currentItem = items[actualIndex] as T | undefined;
   const prevItem = prevIndex !== null ? items[prevIndex] : null;
   const nextItem = nextIndex !== null ? items[nextIndex] : null;
 
+  const applyIndex = useCallback((index: number) => {
+    if (controlledIndex === undefined) {
+      setUncontrolledIndex(index);
+    }
+
+    onIndexChange?.(index);
+  }, [controlledIndex, onIndexChange]);
+
   const goToNext = useCallback(() => {
-    const current = activeIndexRef.current;
-
     if (items.length === 0) return undefined;
-    if (!loop && current >= items.length - 1) return undefined;
+    if (!loop && actualIndex >= items.length - 1) return undefined;
 
-    const nextIndexResult = (current + 1) % items.length;
-    const next = items[nextIndexResult];
-    const currentItem = items[current];
+    const nextIndexResult = (actualIndex + 1) % items.length;
 
-    setActiveIndex(nextIndexResult);
-    activeIndexRef.current = nextIndexResult;
-    onGoToNext?.(currentItem as T, (next as T) ?? null);
-    onIndexChange?.(nextIndexResult);
+    applyIndex(nextIndexResult);
+    onGoToNext?.(items[actualIndex], items[nextIndexResult]);
 
-    return next as T;
-  }, [items, loop, onGoToNext, onIndexChange]);
+    return items[nextIndexResult];
+  }, [items, loop, actualIndex, applyIndex, onGoToNext]);
 
   const goToPrev = useCallback(() => {
-    const current = activeIndexRef.current;
-
     if (items.length === 0) return undefined;
-    if (!loop && current <= 0) return undefined;
+    if (!loop && actualIndex <= 0) return undefined;
 
-    const prevIndexResult = (current - 1 + items.length) % items.length;
-    const prev = items[prevIndexResult];
-    const currentItem = items[current];
+    const prevIndexResult = (actualIndex - 1 + items.length) % items.length;
 
-    setActiveIndex(prevIndexResult);
-    activeIndexRef.current = prevIndexResult;
-    onGoToPrev?.(currentItem as T, (prev as T) ?? null);
-    onIndexChange?.(prevIndexResult);
+    applyIndex(prevIndexResult);
+    onGoToPrev?.(items[actualIndex], items[prevIndexResult]);
 
-    return prev as T;
-  }, [items, loop, onGoToPrev, onIndexChange]);
+    return items[prevIndexResult];
+  }, [items, loop, actualIndex, applyIndex, onGoToPrev]);
+
+  const goToIndex = useCallback((index: number) => {
+    if (items.length === 0) return undefined;
+
+    const nextIndexResult = clampIndex(index, items.length);
+
+    if (nextIndexResult !== actualIndex) {
+      applyIndex(nextIndexResult);
+    }
+
+    return items[nextIndexResult];
+  }, [items, actualIndex, applyIndex]);
 
   useImperativeHandle(
     ref,
     () => ({
       goToNext,
       goToPrev,
-      get activeIndex() { return activeIndexRef.current; },
+      goToIndex,
+      get activeIndex() { return actualIndex; },
       get canGoNext() {
         if (items.length === 0) return false;
-        return loop ? true : activeIndexRef.current < items.length - 1;
+        return loop ? true : actualIndex < items.length - 1;
       },
       get canGoPrev() {
         if (items.length === 0) return false;
-        return loop ? true : activeIndexRef.current > 0;
+        return loop ? true : actualIndex > 0;
       },
-      get currentItem() { return items[activeIndexRef.current] as T; },
+      get currentItem() { return items[actualIndex] as T; },
     } as CarouselSliderHandle<T>),
-    [goToNext, goToPrev, items, loop],
+    [goToNext, goToPrev, goToIndex, items, loop, actualIndex],
   );
 
   return (
     <div className={`carousel-slider${className ? ` ${className}` : ''}`}>
-      <div key={`prev-${activeIndex}`} className="carousel-slider__slide carousel-slider__slide--prev">
+      <div key={`prev-${actualIndex}`} className="carousel-slider__slide carousel-slider__slide--prev">
         {prevItem !== null && renderItem(prevItem)}
       </div>
-      <div key={`current-${activeIndex}`} className="carousel-slider__slide carousel-slider__slide--current">
+      <div key={`current-${actualIndex}`} className="carousel-slider__slide carousel-slider__slide--current">
         {currentItem !== undefined && renderItem(currentItem)}
       </div>
-      <div key={`next-${activeIndex}`} className="carousel-slider__slide carousel-slider__slide--next">
+      <div key={`next-${actualIndex}`} className="carousel-slider__slide carousel-slider__slide--next">
         {nextItem !== null && renderItem(nextItem)}
       </div>
     </div>
@@ -139,13 +149,13 @@ function getPrevIndex(
 }
 
 function getNextIndex(
-  activeIndex: number,
+  actualIndex: number,
   length: number,
   loop: boolean,
 ): number | null {
   if (length === 0) return null;
-  if (activeIndex >= length - 1) return loop ? 0 : null;
-  return activeIndex + 1;
+  if (actualIndex >= length - 1) return loop ? 0 : null;
+  return actualIndex + 1;
 }
 
 export const CarouselSlider = forwardRef(CarouselSliderInner) as <T>(

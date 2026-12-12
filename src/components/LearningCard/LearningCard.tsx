@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Icon, MarkdownRenderer, Rating, Tag } from '@shared/components';
 import { useUIStore } from '../../services/store/uiStore';
-import { POS_LABELS } from '../../constants';
+import { MAX_KNOWLEDGE_LEVEL, POS_LABELS } from '../../constants';
 import type { LearningItem } from '../../types';
 
 import './LearningCard.css';
@@ -49,7 +49,7 @@ export function LearningCard({ item, mode = 'direct', evaluation }: LearningCard
     setEditableMeaning(item.meaning);
   }, [item.meaning, setEditableMeaning]);
 
-  const isBlocked = item.meaning.knowledgeLvl >= 8;
+  const isBlocked = item.meaning.knowledgeLvl >= MAX_KNOWLEDGE_LEVEL;
   const isEvaluated = evaluation !== null;
 
   const evaluationIcon = evaluation === 'correct' ? 'success' : 'close';
@@ -111,7 +111,7 @@ export function LearningCard({ item, mode = 'direct', evaluation }: LearningCard
                   <MarkdownRenderer>{item.meaning.description}</MarkdownRenderer>
                 </div>
               )}
-              <Rating className="learning-card__knowledge-level" level={item.meaning.knowledgeLvl} maxLevel={8} />
+              <Rating className="learning-card__knowledge-level" level={item.meaning.knowledgeLvl} maxLevel={MAX_KNOWLEDGE_LEVEL} />
             </div>
           </div>
         </div>
