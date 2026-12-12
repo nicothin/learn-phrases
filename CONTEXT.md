@@ -9,10 +9,13 @@ An individual sense/translation of a word. One word can have multiple meanings (
 _Avoid_: Definition, Sense
 
 **Meaning identity**:
-Two Meanings are the same when both `lemma` and `pos` match. `translation` is not part of identity — it may contain multiple comma-separated variants and varies across imports.
+Two Meanings are the same when the normalized `lemma` (trimmed, collapsed whitespace, lowercased) and `pos` match. `translation` is not part of identity — it may contain multiple comma-separated variants and varies across imports.
 
 **Example**:
 A phrase illustrating the usage of a specific meaning in context.
+
+**Phrase identity**:
+Two ExamplePhrases are the same when their normalized `text` matches: trimmed, collapsed whitespace, lowercased, with a trailing `.` or `…` removed. `translation` is not part of identity.
 
 **Lemma**:
 Canonical base form of a word (nominative case for nouns, infinitive for verbs, etc.). Stored in the `lemma` field.
@@ -30,7 +33,7 @@ The moment a word meaning is shown to the user. Controlled by the algorithm via 
 Language proficiency level per the Common European Framework of Reference: A1, A2, B1, B2, C1, C2. Assigned to each Meaning.
 
 **Session**:
-A set of 42 LearningItems (meaning + phrase) assembled by the selection algorithm for one learning cycle. Page refresh = new session.
+A set of up to 42 LearningItems (meaning + chosen phrase) assembled by the selection algorithm for one learning cycle. Page refresh = new session.
 
 ## Tag
 

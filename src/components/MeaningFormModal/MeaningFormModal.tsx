@@ -13,7 +13,15 @@ import {
 import { useUIStore } from '../../services/store/uiStore';
 import { useStore } from '../../services/store';
 import { useMeaningForm } from './useMeaningForm';
-import { POS_LABELS } from '../../constants';
+import {
+  CEFR_LEVELS,
+  DEFAULT_CEFR_LEVEL,
+  DEFAULT_KNOWLEDGE_LEVEL,
+  DEFAULT_POS,
+  MAX_KNOWLEDGE_LEVEL,
+  MIN_KNOWLEDGE_LEVEL,
+  POS_LABELS,
+} from '../../constants';
 import type { Meaning, PartOfSpeech } from '../../types';
 
 import './MeaningFormModal.css';
@@ -23,14 +31,7 @@ const POS_OPTIONS = (Object.keys(POS_LABELS) as PartOfSpeech[]).map((value) => (
   label: POS_LABELS[value],
 }));
 
-const CEFR_OPTIONS = [
-  { value: 'A1', label: 'A1' },
-  { value: 'A2', label: 'A2' },
-  { value: 'B1', label: 'B1' },
-  { value: 'B2', label: 'B2' },
-  { value: 'C1', label: 'C1' },
-  { value: 'C2', label: 'C2' },
-];
+const CEFR_OPTIONS = CEFR_LEVELS.map((value) => ({ value, label: value }));
 
 export function MeaningFormModal() {
   const lemmaRef = useRef<InputTextHandle>(null);
@@ -144,7 +145,7 @@ export function MeaningFormModal() {
 
           <RadioButtons
             name="pos"
-            value={formData.pos ?? 'noun'}
+            value={formData.pos ?? DEFAULT_POS}
             options={POS_OPTIONS}
             onChange={(value) => handleFieldChange('pos', value as Meaning['pos'])}
             cellWidth="100px"
@@ -152,7 +153,7 @@ export function MeaningFormModal() {
 
           <RadioButtons
             name="cefrLevel"
-            value={formData.cefrLevel ?? 'A1'}
+            value={formData.cefrLevel ?? DEFAULT_CEFR_LEVEL}
             options={CEFR_OPTIONS}
             onChange={(value) => handleFieldChange('cefrLevel', value as Meaning['cefrLevel'])}
             cellWidth="45px"
@@ -161,9 +162,9 @@ export function MeaningFormModal() {
           <div className="meaning-form-modal__row">
             <Rating
               label="Knowledge level"
-              minLevel={1}
-              maxLevel={8}
-              level={formData.knowledgeLvl ?? 1}
+              minLevel={MIN_KNOWLEDGE_LEVEL}
+              maxLevel={MAX_KNOWLEDGE_LEVEL}
+              level={formData.knowledgeLvl ?? DEFAULT_KNOWLEDGE_LEVEL}
               onChange={(value) => handleFieldChange('knowledgeLvl', value as Meaning['knowledgeLvl'])}
             />
 

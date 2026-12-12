@@ -152,7 +152,7 @@ describe('validateJson', () => {
     expect(logMessages).toContain('phrases[1] has invalid structure');
   });
 
-  test('exampleIds are filtered to only valid phrase IDs', () => {
+  test('keeps exampleIds intact for reference filtering on import', () => {
     const json = JSON.stringify({
       meanings: [
         {
@@ -179,7 +179,7 @@ describe('validateJson', () => {
     });
     const result = validateJson(json);
     expect(result.data).not.toBeNull();
-    expect(result.data?.meanings[0].exampleIds).toEqual(['validId']);
+    expect(result.data?.meanings[0].exampleIds).toEqual(['validId', 'invalidId']);
     expect(result.data?.phrases).toHaveLength(1);
     expect(result.log).toHaveLength(1); // error for invalid phrase
   });

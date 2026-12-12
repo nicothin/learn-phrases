@@ -16,9 +16,6 @@ const validEntry = {
   id: 'm1',
 };
 
-const emptyPhraseIds = new Set<string>();
-const phraseIdsWithM1 = new Set<string>(['p1']);
-
 beforeEach(() => {
   vi.spyOn(crypto, 'randomUUID').mockReturnValue('generated-uuid' as `${string}-${string}-${string}-${string}-${string}`);
 });
@@ -26,188 +23,187 @@ beforeEach(() => {
 describe('makeValidMeaning', () => {
   describe('input validation', () => {
     test('returns null for null', () => {
-      expect(makeValidMeaning(null, emptyPhraseIds)).toBeNull();
+      expect(makeValidMeaning(null)).toBeNull();
     });
 
     test('returns null for non-object', () => {
-      expect(makeValidMeaning('string', emptyPhraseIds)).toBeNull();
-      expect(makeValidMeaning(42, emptyPhraseIds)).toBeNull();
-      expect(makeValidMeaning(true, emptyPhraseIds)).toBeNull();
+      expect(makeValidMeaning('string')).toBeNull();
+      expect(makeValidMeaning(42)).toBeNull();
+      expect(makeValidMeaning(true)).toBeNull();
     });
 
     test('returns null for array', () => {
-      expect(makeValidMeaning([], emptyPhraseIds)).toBeNull();
+      expect(makeValidMeaning([])).toBeNull();
     });
 
     test('returns null when lemma is missing', () => {
-      expect(makeValidMeaning(withoutKey(validEntry, 'lemma'), emptyPhraseIds)).toBeNull();
+      expect(makeValidMeaning(withoutKey(validEntry, 'lemma'))).toBeNull();
     });
 
     test('returns null when lemma is not a string', () => {
-      expect(makeValidMeaning({ ...validEntry, lemma: 123 }, emptyPhraseIds)).toBeNull();
+      expect(makeValidMeaning({ ...validEntry, lemma: 123 })).toBeNull();
     });
 
     test('returns null when lemma is empty string', () => {
-      expect(makeValidMeaning({ ...validEntry, lemma: '' }, emptyPhraseIds)).toBeNull();
+      expect(makeValidMeaning({ ...validEntry, lemma: '' })).toBeNull();
     });
 
     test('returns null when lemma is whitespace', () => {
-      expect(makeValidMeaning({ ...validEntry, lemma: '   ' }, emptyPhraseIds)).toBeNull();
+      expect(makeValidMeaning({ ...validEntry, lemma: '   ' })).toBeNull();
     });
 
     test('returns null when translation is missing', () => {
-      expect(makeValidMeaning(withoutKey(validEntry, 'translation'), emptyPhraseIds)).toBeNull();
+      expect(makeValidMeaning(withoutKey(validEntry, 'translation'))).toBeNull();
     });
 
     test('returns null when translation is not a string', () => {
-      expect(makeValidMeaning({ ...validEntry, translation: false }, emptyPhraseIds)).toBeNull();
+      expect(makeValidMeaning({ ...validEntry, translation: false })).toBeNull();
     });
 
     test('returns null when pos is invalid', () => {
-      expect(makeValidMeaning({ ...validEntry, pos: 'invalid' }, emptyPhraseIds)).toBeNull();
+      expect(makeValidMeaning({ ...validEntry, pos: 'invalid' })).toBeNull();
     });
 
     test('returns null when pos is missing', () => {
-      expect(makeValidMeaning(withoutKey(validEntry, 'pos'), emptyPhraseIds)).toBeNull();
+      expect(makeValidMeaning(withoutKey(validEntry, 'pos'))).toBeNull();
     });
 
     test('returns null when cefrLevel is invalid', () => {
-      expect(makeValidMeaning({ ...validEntry, cefrLevel: 'Z9' }, emptyPhraseIds)).toBeNull();
+      expect(makeValidMeaning({ ...validEntry, cefrLevel: 'Z9' })).toBeNull();
     });
 
     test('returns null when cefrLevel is missing', () => {
-      expect(makeValidMeaning(withoutKey(validEntry, 'cefrLevel'), emptyPhraseIds)).toBeNull();
+      expect(makeValidMeaning(withoutKey(validEntry, 'cefrLevel'))).toBeNull();
     });
 
     test('returns null when cefrLevel is wrong type', () => {
-      expect(makeValidMeaning({ ...validEntry, cefrLevel: 123 }, emptyPhraseIds)).toBeNull();
+      expect(makeValidMeaning({ ...validEntry, cefrLevel: 123 })).toBeNull();
     });
   });
 
   describe('description field', () => {
     test('preserves valid description', () => {
-      const result = makeValidMeaning({ ...validEntry, description: 'run fast' }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, description: 'run fast' });
       expect(result?.description).toBe('run fast');
     });
 
     test('trims description', () => {
-      const result = makeValidMeaning({ ...validEntry, description: '  run fast  ' }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, description: '  run fast  ' });
       expect(result?.description).toBe('run fast');
     });
 
     test('sets description to undefined when missing', () => {
-      const result = makeValidMeaning(validEntry, emptyPhraseIds);
+      const result = makeValidMeaning(validEntry);
       expect(result?.description).toBeUndefined();
     });
 
     test('sets description to undefined when empty string', () => {
-      const result = makeValidMeaning({ ...validEntry, description: '' }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, description: '' });
       expect(result?.description).toBeUndefined();
     });
 
     test('sets description to undefined when whitespace only', () => {
-      const result = makeValidMeaning({ ...validEntry, description: '   ' }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, description: '   ' });
       expect(result?.description).toBeUndefined();
     });
 
     test('sets description to undefined when non-string', () => {
-      const result = makeValidMeaning({ ...validEntry, description: 123 }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, description: 123 });
       expect(result?.description).toBeUndefined();
     });
   });
 
   describe('id field', () => {
     test('preserves provided valid id', () => {
-      const result = makeValidMeaning(validEntry, emptyPhraseIds);
+      const result = makeValidMeaning(validEntry);
       expect(result?.id).toBe('m1');
     });
 
     test('trims provided id', () => {
-      const result = makeValidMeaning({ ...validEntry, id: '  m1  ' }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, id: '  m1  ' });
       expect(result?.id).toBe('m1');
     });
 
     test('generates id when missing', () => {
-      const result = makeValidMeaning(withoutKey(validEntry, 'id'), emptyPhraseIds);
+      const result = makeValidMeaning(withoutKey(validEntry, 'id'));
       expect(result?.id).toBe('generated-uuid');
     });
 
     test('generates id when empty string', () => {
-      const result = makeValidMeaning({ ...validEntry, id: '' }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, id: '' });
       expect(result?.id).toBe('generated-uuid');
     });
 
     test('generates id when whitespace', () => {
-      const result = makeValidMeaning({ ...validEntry, id: '   ' }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, id: '   ' });
       expect(result?.id).toBe('generated-uuid');
     });
 
     test('generates id when non-string', () => {
-      const result = makeValidMeaning({ ...validEntry, id: null }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, id: null });
       expect(result?.id).toBe('generated-uuid');
     });
   });
 
   describe('exampleIds field', () => {
-    test('filters exampleIds to only valid phrase IDs', () => {
+    test('preserves exampleIds so DB links can be resolved on import', () => {
       const result = makeValidMeaning(
         { ...validEntry, exampleIds: ['p1', 'p2', 'p3'] },
-        phraseIdsWithM1,
       );
-      expect(result?.exampleIds).toEqual(['p1']);
+      expect(result?.exampleIds).toEqual(['p1', 'p2', 'p3']);
     });
 
     test('sets exampleIds to empty array when input is not an array', () => {
-      const result = makeValidMeaning({ ...validEntry, exampleIds: 'not-array' }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, exampleIds: 'not-array' });
       expect(result?.exampleIds).toEqual([]);
     });
 
     test('sets exampleIds to empty array when input is null', () => {
-      const result = makeValidMeaning({ ...validEntry, exampleIds: null }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, exampleIds: null });
       expect(result?.exampleIds).toEqual([]);
     });
 
     test('preserves empty exampleIds', () => {
-      const result = makeValidMeaning(validEntry, emptyPhraseIds);
+      const result = makeValidMeaning(validEntry);
       expect(result?.exampleIds).toEqual([]);
     });
   });
 
   describe('field trimming', () => {
     test('trims lemma', () => {
-      const result = makeValidMeaning({ ...validEntry, lemma: '  run  ' }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, lemma: '  run  ' });
       expect(result?.lemma).toBe('run');
     });
 
     test('trims translation', () => {
-      const result = makeValidMeaning({ ...validEntry, translation: '  бежать  ' }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, translation: '  бежать  ' });
       expect(result?.translation).toBe('бежать');
     });
   });
 
   describe('knowledgeLvl field', () => {
     test('defaults to 1 when missing', () => {
-      const result = makeValidMeaning(validEntry, emptyPhraseIds);
+      const result = makeValidMeaning(validEntry);
       expect(result?.knowledgeLvl).toBe(1);
     });
 
     test('preserves valid knowledgeLvl', () => {
-      const result = makeValidMeaning({ ...validEntry, knowledgeLvl: 5 }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, knowledgeLvl: 5 });
       expect(result?.knowledgeLvl).toBe(5);
     });
 
     test('defaults to 1 when knowledgeLvl is 0', () => {
-      const result = makeValidMeaning({ ...validEntry, knowledgeLvl: 0 }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, knowledgeLvl: 0 });
       expect(result?.knowledgeLvl).toBe(1);
     });
 
     test('defaults to 1 when knowledgeLvl is 9', () => {
-      const result = makeValidMeaning({ ...validEntry, knowledgeLvl: 9 }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, knowledgeLvl: 9 });
       expect(result?.knowledgeLvl).toBe(1);
     });
 
     test('defaults to 1 when knowledgeLvl is not a number', () => {
-      const result = makeValidMeaning({ ...validEntry, knowledgeLvl: 'high' }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, knowledgeLvl: 'high' });
       expect(result?.knowledgeLvl).toBe(1);
     });
   });
@@ -215,20 +211,20 @@ describe('makeValidMeaning', () => {
   describe('showAfterTimestamp field', () => {
     test('sets showAfterTimestamp to current time when missing', () => {
       const before = Date.now();
-      const result = makeValidMeaning(validEntry, emptyPhraseIds);
+      const result = makeValidMeaning(validEntry);
       const after = Date.now();
       expect(result?.showAfterTimestamp).toBeGreaterThanOrEqual(before);
       expect(result?.showAfterTimestamp).toBeLessThanOrEqual(after);
     });
 
     test('preserves valid showAfterTimestamp', () => {
-      const result = makeValidMeaning({ ...validEntry, showAfterTimestamp: 123456789 }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, showAfterTimestamp: 123456789 });
       expect(result?.showAfterTimestamp).toBe(123456789);
     });
 
     test('resets showAfterTimestamp when value is negative', () => {
       const before = Date.now();
-      const result = makeValidMeaning({ ...validEntry, showAfterTimestamp: -1 }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, showAfterTimestamp: -1 });
       const after = Date.now();
       expect(result?.showAfterTimestamp).toBeGreaterThanOrEqual(before);
       expect(result?.showAfterTimestamp).toBeLessThanOrEqual(after);
@@ -236,7 +232,7 @@ describe('makeValidMeaning', () => {
 
     test('resets showAfterTimestamp when value is non-number', () => {
       const before = Date.now();
-      const result = makeValidMeaning({ ...validEntry, showAfterTimestamp: 'invalid' }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, showAfterTimestamp: 'invalid' });
       const after = Date.now();
       expect(result?.showAfterTimestamp).toBeGreaterThanOrEqual(before);
       expect(result?.showAfterTimestamp).toBeLessThanOrEqual(after);
@@ -245,27 +241,27 @@ describe('makeValidMeaning', () => {
 
   describe('lastShowTimestamp field', () => {
     test('sets lastShowTimestamp to undefined when missing', () => {
-      const result = makeValidMeaning(validEntry, emptyPhraseIds);
+      const result = makeValidMeaning(validEntry);
       expect(result?.lastShowTimestamp).toBeUndefined();
     });
 
     test('preserves valid lastShowTimestamp', () => {
-      const result = makeValidMeaning({ ...validEntry, lastShowTimestamp: 987654321 }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, lastShowTimestamp: 987654321 });
       expect(result?.lastShowTimestamp).toBe(987654321);
     });
 
     test('sets lastShowTimestamp to undefined when zero', () => {
-      const result = makeValidMeaning({ ...validEntry, lastShowTimestamp: 0 }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, lastShowTimestamp: 0 });
       expect(result?.lastShowTimestamp).toBeUndefined();
     });
 
     test('sets lastShowTimestamp to undefined when negative', () => {
-      const result = makeValidMeaning({ ...validEntry, lastShowTimestamp: -100 }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, lastShowTimestamp: -100 });
       expect(result?.lastShowTimestamp).toBeUndefined();
     });
 
     test('sets lastShowTimestamp to undefined when non-number', () => {
-      const result = makeValidMeaning({ ...validEntry, lastShowTimestamp: 'never' }, emptyPhraseIds);
+      const result = makeValidMeaning({ ...validEntry, lastShowTimestamp: 'never' });
       expect(result?.lastShowTimestamp).toBeUndefined();
     });
   });
@@ -283,7 +279,7 @@ describe('makeValidMeaning', () => {
         knowledgeLvl: 5,
         showAfterTimestamp: 1000,
         lastShowTimestamp: 2000,
-      }, new Set(['p1']));
+      });
 
       expect(result).toEqual({
         id: 'm1',

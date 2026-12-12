@@ -1,6 +1,6 @@
 import { useCallback, type KeyboardEvent } from 'react';
 import { formatDateTime } from '../../helpers';
-import { POS_LABELS } from '../../constants';
+import { MAX_KNOWLEDGE_LEVEL, POS_LABELS } from '../../constants';
 import type { Meaning } from '../../types';
 
 import './MeaningCard.css';
@@ -37,7 +37,7 @@ export function MeaningCard({ meaning, onClick }: MeaningCardProps) {
         <span>{meaning.cefrLevel}</span>
       </div>
       <div className="meaning-card__meta">
-        <span>Level {meaning.knowledgeLvl}/8</span>
+        <span>Level {meaning.knowledgeLvl}/{MAX_KNOWLEDGE_LEVEL}</span>
         {meaning.showAfterTimestamp && (
           <>
             <span className="meaning-card__dot">·</span>

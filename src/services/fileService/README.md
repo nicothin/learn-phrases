@@ -1,14 +1,17 @@
 # File Service
 
-Exports application data (meanings, phrases, settings) from the zustand store to a downloadable JSON file.
+Exports application data (meanings, phrases) from the zustand store to a downloadable JSON backup.
 
 ## Usage
 
 ```ts
-import { exportDB, getExportJson } from './exportFile';
+import { exportBackup, getExportJson } from './exportFile';
 
 // Downloads learn-phrases_<timestamp>.json
-exportDB();
+exportBackup();
+
+// Downloads learn-phrases_<timestamp>_backup_before_import.json
+exportBackup({ filenameSuffix: 'backup_before_import' });
 
 // Get JSON string without triggering download
 const json = getExportJson();
@@ -18,5 +21,5 @@ const json = getExportJson();
 
 | Function | Returns | Description |
 |---|---|---|
-| `exportDB()` | `void` | Serialises current store state and triggers a browser download |
+| `exportBackup(options?)` | `void` | Serialises current store state as a backup and triggers a browser download |
 | `getExportJson()` | `string` | Returns `ExportData` as a JSON string (no download) |

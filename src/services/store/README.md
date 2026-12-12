@@ -15,26 +15,31 @@ import { useStore } from '../../services/store';
 
 const meanings = useStore(s => s.meanings);
 const meaning = useStore(s => s.getMeaningById(id));
-const phrases = meaning?.exampleIds.map(id => useStore.getState().getPhraseById(id)).filter(Boolean);
 const isHydrated = useStore(s => s.isHydrated);
 ```
 
-### Mutations
+### Commands
 
-Write to IDB and synchronously update the store.
+Writes go through `src/services/store/commands.ts`. Every command patches an entity by id, updates the store after commit, and relies on the session subscription for reconciliation.
 
 ```ts
-import { saveMeaning, deleteMeaning, savePhrase, deletePhrase } from '../../services/store/mutations';
+import {
+  applyImport,
+  createMeaning,
+  createPhrase,
+  deleteMeaning,
+  deletePhrase,
+  evaluate,
+  updateMeaning,
+  updatePhrase,
+} from '../../services/store/commands';
 
-const phrase: ExamplePhrase = {
-  id: crypto.randomUUID(),
+const phrase = await createPhrase({
   text: 'I love this',
   translation: 'Я люблю это',
-  lastShownTimestamp: 0,
-};
+});
 
-const meaning: Meaning = {
-  id: crypto.randomUUID(),
+const meaning = await createMeaning({
   lemma: 'love',
   pos: 'verb',
   translation: 'любить',
@@ -42,11 +47,26 @@ const meaning: Meaning = {
   exampleIds: [phrase.id],
   knowledgeLvl: 1,
   showAfterTimestamp: Date.now(),
-};
+});
 
-await savePhrase(phrase);
-await saveMeaning(meaning);
-await deleteMeaning(meaningId);
+await updateMeaning(meaning.id, { translation: 'любить (сильно)' });
+await updatePhrase(phrase.id, { translation: 'Я очень люблю это' });
+await evaluate({ meaningId: meaning.id, phraseId: phrase.id, result: 'correct', now: Date.now() });
+await deletePhrase(phrase.id);
+await deleteMeaning(meaning.id);
+```
+
+`deletePhrase` removes the phrase id from every meaning. `evaluate` writes the meaning scheduling fields and the phrase `lastShownTimestamp` in one transaction.
+
+Imports are planned purely (`planImport` / `planBackupImport`) and then committed with `applyImport(plan)`. It applies the whole plan in one transaction and refreshes the entity cache from the repository on success:
+
+```ts
+import { planImport } from '../../domain/import';
+
+const plan = planImport({ entries, currentMeanings, currentPhrases });
+
+const result = await applyImport(plan);
+// result: { created, merged, phrasesCreated, phrasesReused, translationConflicts, errors }
 ```
 
 ### Hydration
@@ -67,28 +87,25 @@ function App() {
 
 ## `useSessionStore` — learning session
 
+The session stores only `{ meaningId, phraseId }` selections (`Session`). Content is resolved from `useStore` in `useLearningSession`.
+
 ```ts
 import { useSessionStore } from '../../services/store/sessionStore';
 ```
 
 | Method | Description |
 |---|---|
-| `generate()` | Build a new shuffled session from current store state |
-| `refresh()` | Rebuild and shuffle the session |
+| `generate()` | Build a deterministic session from current store state (no-op if a session exists) |
+| `refresh()` | Rebuild and shuffle the session with Fisher–Yates |
 | `markEvaluated(meaningId, result)` | Mark a meaning as `'correct'` / `'incorrect'` |
-| `updatePhraseInSession(phrase)` | Sync updated phrase into session items |
-| `updateMeaningInSession(meaning)` | Sync updated meaning into session items |
-| `removeByMeaningId(meaningId)` | Remove items for a deleted meaning |
-| `removeByPhraseId(phraseId)` | Remove items with the deleted phrase |
 | `clear()` | Reset the session |
 
 ```tsx
-const sessionId = useSessionStore(s => s.sessionId);
-const items = useSessionStore(s => s.items);
+const session = useSessionStore(s => s.session);
 const evaluatedMap = useSessionStore(s => s.evaluatedMap);
-
-useSessionStore.getState().generate();
 ```
+
+The session reconciles automatically when `meanings` or `phrases` change: existing order is kept, broken phrases get a fallback, deleted meanings are removed, and eligible new meanings are appended while there is room.
 
 ---
 

@@ -1,1 +1,2 @@
-export { exportDB, getExportJson } from './exportFile';
+export { exportBackup, getExportJson } from './exportFile';
+export type { ExportOptions } from './exportFile';

@@ -1,91 +1,103 @@
 import { create } from 'zustand';
+import { SESSION_SIZE } from '../../constants';
+import { buildSession, indexPhrases, reconcileSession, shuffleItems } from '../../domain/session';
+import type { ExamplePhrase, Meaning, SelectedItem, Session } from '../../types';
 import { useStore } from './index';
-import { buildLearningSession } from '../../helpers';
-import type { LearningItem, Meaning, ExamplePhrase } from '../../types';
+
+type Evaluation = 'correct' | 'incorrect';
 
 interface SessionState {
-  sessionId: string | null;
-  items: LearningItem[];
-  evaluatedMap: Record<string, 'correct' | 'incorrect'>;
+  session: Session | null;
+  evaluatedMap: Record<string, Evaluation>;
 
   generate: () => Promise<void>;
   refresh: () => Promise<void>;
-  markEvaluated: (meaningId: string, result: 'correct' | 'incorrect') => void;
-  updatePhraseInSession: (phrase: ExamplePhrase) => void;
-  updateMeaningInSession: (meaning: Meaning) => void;
-  removeByMeaningId: (meaningId: string) => void;
-  removeByPhraseId: (phraseId: string) => void;
+  markEvaluated: (meaningId: string, result: Evaluation) => void;
   clear: () => void;
 }
 
+const isSameSelection = (left: SelectedItem[], right: SelectedItem[]): boolean => (
+  left.length === right.length
+  && left.every((item, index) => (
+    item.meaningId === right[index].meaningId
+    && item.phraseId === right[index].phraseId
+  ))
+);
+
+const reconcileFromStore = (
+  meanings: Record<string, Meaning>,
+  phrases: Record<string, ExamplePhrase>,
+): void => {
+  const { session } = useSessionStore.getState();
+
+  if (!session) return;
+
+  const next = reconcileSession({
+    session,
+    meaningsById: new Map(Object.entries(meanings)),
+    phrasesById: new Map(Object.entries(phrases)),
+    now: Date.now(),
+    size: SESSION_SIZE,
+  });
+
+  if (!isSameSelection(session.items, next.items)) {
+    useSessionStore.setState({ session: next });
+  }
+};
+
 export const useSessionStore = create<SessionState>((set, get) => ({
-  sessionId: null,
-  items: [],
+  session: null,
   evaluatedMap: {},
 
   generate: async () => {
     const { meanings, phrases, isHydrated } = useStore.getState();
-    if (!isHydrated) return;
 
-    const items = buildLearningSession(
-      Object.values(meanings),
-      Object.values(phrases),
-    );
+    if (!isHydrated || get().session) return;
 
-    set({ sessionId: crypto.randomUUID(), items, evaluatedMap: {} });
+    const now = Date.now();
+    const session = buildSession({
+      meanings: Object.values(meanings),
+      phrasesById: indexPhrases(Object.values(phrases)),
+      now,
+      size: SESSION_SIZE,
+    });
+
+    set({ session, evaluatedMap: {} });
   },
 
   refresh: async () => {
     const { meanings, phrases, isHydrated } = useStore.getState();
+
     if (!isHydrated) return;
 
-    const items = buildLearningSession(
-      Object.values(meanings),
-      Object.values(phrases),
-    );
+    const now = Date.now();
+    const session = buildSession({
+      meanings: Object.values(meanings),
+      phrasesById: indexPhrases(Object.values(phrases)),
+      now,
+      size: SESSION_SIZE,
+    });
 
-    const shuffled = [...items].sort(() => Math.random() - 0.5);
-
-    set({ sessionId: crypto.randomUUID(), items: shuffled, evaluatedMap: {} });
+    set({
+      session: { ...session, items: shuffleItems(session.items) },
+      evaluatedMap: {},
+    });
   },
 
   markEvaluated: (meaningId, result) => {
-    set((s) => ({ evaluatedMap: { ...s.evaluatedMap, [meaningId]: result } }));
-  },
-
-  updatePhraseInSession: (phrase) => {
-    const { items } = get();
-    const idx = items.findIndex((item) => item.phrase.id === phrase.id);
-
-    if (idx === -1) return;
-
-    const next = [...items];
-    next[idx] = { ...next[idx], phrase };
-    set({ items: next });
-  },
-
-  updateMeaningInSession: (meaning) => {
-    const { items } = get();
-    const idx = items.findIndex((item) => item.meaning.id === meaning.id);
-
-    if (idx === -1) return;
-
-    const next = [...items];
-    next[idx] = { ...next[idx], meaning };
-    set({ items: next });
-  },
-
-  removeByMeaningId: (meaningId) => {
-    const { items } = get();
-    set({ items: items.filter((item) => item.meaning.id !== meaningId) });
-  },
-
-  removeByPhraseId: (phraseId) => {
-    const { items } = get();
-    set({ items: items.filter((item) => item.phrase.id !== phraseId) });
+    set((state) => ({
+      evaluatedMap: { ...state.evaluatedMap, [meaningId]: result },
+    }));
   },
 
   clear: () => {
-    set({ sessionId: null, items: [], evaluatedMap: {} });
+    set({ session: null, evaluatedMap: {} });
   },
 }));
+
+// R9: session consistency is derived from data changes, not from mutation calls.
+useStore.subscribe((state, previous) => {
+  if (state.meanings === previous.meanings && state.phrases === previous.phrases) return;
+
+  reconcileFromStore(state.meanings, state.phrases);
+});

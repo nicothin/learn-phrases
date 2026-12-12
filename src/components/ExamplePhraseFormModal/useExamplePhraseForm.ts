@@ -1,8 +1,10 @@
 import { useState, useCallback } from 'react';
-import type { ExamplePhrase } from '../../types';
-import { savePhrase, deletePhrase } from '../../services/store/mutations';
+import { findPhraseIdentityConflict } from '../../domain/identity';
+import { createPhrase, deletePhrase, updatePhrase } from '../../services/store/commands';
+import { useStore } from '../../services/store';
 import { useUIStore } from '../../services/store/uiStore';
 import { notification, NOTIFICATION_TYPE } from '../../services/notification';
+import type { ExamplePhrase } from '../../types';
 
 interface FormErrors {
   text?: string;
@@ -48,12 +50,14 @@ export function useExamplePhraseForm(initial: Partial<ExamplePhrase>): UseExampl
 
   const handleSave = useCallback(async () => {
     const newErrors: FormErrors = {};
+    const text = formData.text?.trim() ?? '';
+    const translation = formData.translation?.trim() ?? '';
 
-    if (!formData.text?.trim()) {
+    if (!text) {
       newErrors.text = 'Required';
     }
 
-    if (!formData.translation?.trim()) {
+    if (!translation) {
       newErrors.translation = 'Required';
     }
 
@@ -62,19 +66,34 @@ export function useExamplePhraseForm(initial: Partial<ExamplePhrase>): UseExampl
       return;
     }
 
+    const conflict = findPhraseIdentityConflict({
+      phrases: Object.values(useStore.getState().phrases),
+      text,
+      excludeId: initialId,
+    });
+
+    if (conflict) {
+      setErrors({ text: `Phrase "${conflict.text}" already exists` });
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      const phrase: ExamplePhrase = {
-        id: isEditing ? initialId! : crypto.randomUUID(),
-        text: formData.text!.trim(),
-        translation: formData.translation!.trim(),
+      const base: Omit<ExamplePhrase, 'id'> = {
+        text,
+        translation,
         textDescription: formData.textDescription?.trim() || undefined,
         translationDescription: formData.translationDescription?.trim() || undefined,
-        lastShownTimestamp: isEditing ? formData.lastShownTimestamp : undefined,
+        lastShownTimestamp: formData.lastShownTimestamp,
       };
 
-      await savePhrase(phrase);
+      if (isEditing && initialId) {
+        await updatePhrase(initialId, base);
+      } else {
+        await createPhrase(base);
+      }
+
       notification.add({
         text: isEditing ? 'Phrase updated' : 'Phrase added',
         type: NOTIFICATION_TYPE.SUCCESS,

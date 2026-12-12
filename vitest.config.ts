@@ -7,7 +7,7 @@ export default mergeConfig(
     test: {
       globals: true,
       environment: 'jsdom',
-      setupFiles: ['@testing-library/jest-dom/vitest'],
+      setupFiles: ['@testing-library/jest-dom/vitest', 'fake-indexeddb/auto'],
       coverage: {
         provider: 'v8',
         reporter: ['text'],

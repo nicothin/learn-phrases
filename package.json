@@ -1,7 +1,7 @@
 {
   "name": "lp4",
   "private": true,
-  "version": "4.1.1",
+  "version": "4.1.2",
   "type": "module",
   "scripts": {
     "start": "vite",
@@ -37,6 +37,7 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
+    "fake-indexeddb": "^6.2.9",
     "globals": "^17.6.0",
     "jsdom": "^29.1.1",
     "lint-staged": "^16.4.0",

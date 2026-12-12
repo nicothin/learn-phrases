@@ -1,5 +1,6 @@
 import { useCallback, useRef, useEffect, useState } from 'react';
 import { Button, Icon, ProgressBar } from '@shared/components';
+import { resolveActiveIndex } from '../../domain/session';
 import { useLearningSession } from '../../hooks/useLearningSession';
 import { useLearningActions } from '../../hooks/useLearningActions';
 import { useSessionStore } from '../../services/store/sessionStore';
@@ -19,14 +20,21 @@ export function Learn() {
   const carouselRef = useRef<CarouselSliderHandle<LearningItem>>(null);
   const [prevSessionId, setPrevSessionId] = useState(sessionId);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [activeMeaningId, setActiveMeaningId] = useState<string | null>(null);
 
   if (sessionId !== prevSessionId) {
     setPrevSessionId(sessionId);
     setActiveIndex(0);
+    setActiveMeaningId(null);
   }
 
+  const safeIndex = resolveActiveIndex(
+    items.map((item) => item.meaning.id),
+    activeMeaningId,
+    activeIndex,
+  );
   const progressPercentage = items.length > 0
-    ? (activeIndex / items.length) * 100
+    ? (safeIndex / items.length) * 100
     : 0;
 
   const handleNext = useCallback(() => {
@@ -37,7 +45,7 @@ export function Learn() {
     carouselRef.current?.goToPrev();
   }, []);
 
-  const currentItem = items[activeIndex] ?? null;
+  const currentItem = items[safeIndex] ?? null;
   const currentMeaningId = currentItem?.meaning.id;
   const isEvaluated = currentMeaningId ? currentMeaningId in evaluatedMap : false;
   const { handleCorrect, handleIncorrect } = useLearningActions(currentItem);
@@ -58,7 +66,8 @@ export function Learn() {
 
   const handleIndexChange = useCallback((index: number) => {
     setActiveIndex(index);
-  }, []);
+    setActiveMeaningId(items[index]?.meaning.id ?? null);
+  }, [items]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -131,6 +140,7 @@ export function Learn() {
           ref={carouselRef}
           className="learn__carousel"
           items={items}
+          activeIndex={safeIndex}
           renderItem={(item) => (
             <LearningCard
               key={item.meaning.id}
@@ -158,7 +168,7 @@ export function Learn() {
         </div>
       </>
     );
-  }, [isLoading, items, sessionId, handlePrev, handleNext, handleIndexChange, handleCorrectAction, handleIncorrectAction, evaluatedMap,  isEvaluated]);
+  }, [isLoading, items, sessionId, safeIndex, handlePrev, handleNext, handleIndexChange, handleCorrectAction, handleIncorrectAction, evaluatedMap, isEvaluated]);
 
   return (
     <div className="learn">
@@ -167,7 +177,7 @@ export function Learn() {
           className="learn__progress"
           percentage={progressPercentage}
         >
-          {activeIndex} / {items.length}
+          {safeIndex} / {items.length}
         </ProgressBar>
       )}
       <Button className="learn__refresh-btn" variant="secondary" circle onClick={refresh} aria-label="Обновить сессию">

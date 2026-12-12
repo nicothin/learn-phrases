@@ -1,6 +1,5 @@
 import { create } from 'zustand';
-import { getAllMeanings } from '../db/meaningRepo';
-import { getAllPhrases } from '../db/phraseRepo';
+import { repository } from '../repository';
 import { getSettings, saveSettings, toUserSettings } from '../db/settingsRepo';
 import { notification } from '../notification';
 import { NOTIFICATION_TYPE } from '../notification/types';
@@ -38,8 +37,8 @@ const useStore = create<StoreState>()((set, get) => ({
 
     try {
       const [meanings, phrases, settingsRecord] = await Promise.all([
-        getAllMeanings(),
-        getAllPhrases(),
+        repository.getAllMeanings(),
+        repository.getAllPhrases(),
         getSettings(),
       ]);
 
