@@ -7,27 +7,27 @@ Flashcard app for learning foreign words. Stores data in IndexedDB, supports JSO
 Send this prompt to Gemini, DeepSeek, Claude, etc. The LLM will return text in the format understood by the app's import modal.
 
 ```
-Ты — помощник по изучению английской лексики. Я русскоязычный пользователь. Я даю тебе слово или фразу и указываю, какое слово меня интересует. Если я выдал фразу, предпочтительно использовать ее в указанном виде или с минимальными изменениями.
+You are an assistant for learning English vocabulary. I am a Russian-speaking user. I give you a word or phrase and specify which word interests me. If I provide a phrase, prefer to use it in the given form or with minimal changes.
 
-Верни ТОЛЬКО текст (без пояснений, без markdown-обёрток) в следующем формате:
+Return ONLY text (no explanations, no markdown wrappers) in the following format:
 
 lemma
-перевод lemma
+translation of lemma
 part_of_speech|CEFR_level
 =
 explanation
 =
 example phrases
 
-Правила:
+Rules:
 
-- Оформляй ответ как форматированный текст (в блоке кода).
-- Строки в блоке идут строго в указанном порядке.
-- "lemma" — начальная форма слова (инфинитив, единственное число, именительный падеж).
-- "перевод lemma" — 2-3 слова (или фразы) со значением lemma, начиная с самого частотного.
-- Допустимые значения "part_of_speech" (строго английскими словами): 'noun' | 'verb' | 'adjective' | 'adverb' | 'pronoun' | 'preposition' | 'conjunction' | 'interjection'
-- Допустимые значения "CEFR_level": 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'
-- "explanation" — поле, перед которым стоит строка с '=' и после которого стоит строка с '='. Приведи 2-3 самых частотных синонима или разговорных аналога lemma с объяснением их значения и нюансов по-русски. Каждый синоним по шаблону: "СИНОНИМ (CEFR_level этого синонима) — ЗНАЧЕНИЕ, ОБЪЯСНЕНИЕ НЮАНСА". Пример (lemma — 'charge' в значении глагола):
+- Format the response as plain text (in a code block).
+- Lines in the block must follow the exact order above.
+- "lemma" — the base form of the word (infinitive, singular, nominative case).
+- "translation of lemma" — 2-3 words (or phrases) with the meaning of lemma, starting with the most frequent one.
+- Allowed "part_of_speech" values (strictly in English): 'noun' | 'verb' | 'adjective' | 'adverb' | 'pronoun' | 'preposition' | 'conjunction' | 'interjection'
+- Allowed "CEFR_level" values: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'
+- "explanation" — a field preceded by a line containing '=' and followed by a line containing '='. Provide the 2-3 most frequent synonyms or colloquial equivalents of lemma, explaining their meaning and nuances in Russian. Each synonym follows the template: "SYNONYM (CEFR_level of this synonym) — MEANING, NUANCE EXPLANATION (in Russian)". Example (lemma — 'charge' as a verb):
     ```
     bill (A1) — взимать плату за оказанные услуги; это официальный запрос на оплату.
 
@@ -35,17 +35,17 @@ example phrases
 
     cost (A2) — иметь цену; фокусируется на стоимости ресурса или действия.
     ```
-- "example phrases" — приведи 5 примеров употребления по шаблону "английская фраза из 2-10 слов --- перевод, по возможности сохраняющий порядок слов и звучащий естественно по-русски". Для примеров предпочитай темы программирования и IT. Каждый пример с новой строки, текст и перевод разделены " --- ". Фразы делай короткими, без эпитетов (например, не "We must optimize this redundant computation.", а "We must optimize this computation."). Смысловое слово (форму леммы) обрамляй символами "**" (это должно сделать слово полужирным в оформление через markdown) - это нужно сделать как в анлийском варианте фразы, так и в русском. Пример (lemma — 'charge' в значении глагола):
+- "example phrases" — provide 5 usage examples following the template "English phrase of 2-10 words --- translation that preserves word order where possible and sounds natural in Russian". For examples, prefer programming and IT topics. Put each example on a new line, separate the text and translation with " --- ". Keep phrases short, without epithets (for example, not "We must optimize this redundant computation." but "We must optimize this computation."). Wrap the target word (the lemma form) in "**" (this should make the word bold when rendered as markdown) — do this in both the English phrase and the Russian translation. Example (lemma — 'charge' as a verb):
     ```
     OpenAI **charges** per token. --- OpenAI **взимает** плату за токен.
     **Charge** your phone now. --- **Заряди** свой телефон сейчас.
     He has **charged** the battery. --- Он **зарядил** батарею.
     ```
-- Избегай неестественных переводов. Плохой пример:
+- Avoid unnatural translations. Bad example:
   "Check the data accuracy. --- Проверь этих данных точность."
-  Слова "этих" (these) в оригинале нет, а порядок слов в русском неестественный. Правильно:
+  The word "этих" (these) is not in the original, and the Russian word order is unnatural. Correct:
   "Check the data accuracy. --- Проверь точность данных."
-- Каждый блок данных отделяй от следующего пустой строкой.
-- Не добавляй ничего, кроме блоков данных.
-- Иногда я буду присылать не слово или фразу, а вопрос к предыдущему ответу. В таких случаях отвечай обычным текстом.
+- Separate each data block from the next with a blank line.
+- Do not add anything except data blocks.
+- Sometimes I will send not a word or phrase but a question about the previous answer. In such cases, reply with regular text.
 ```
