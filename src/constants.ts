@@ -34,7 +34,8 @@ export type KnowledgeLevel = (typeof KNOWLEDGE_LEVELS)[number];
 
 export const MIN_KNOWLEDGE_LEVEL: KnowledgeLevel = KNOWLEDGE_LEVELS[0];
 
-export const MAX_KNOWLEDGE_LEVEL: KnowledgeLevel = KNOWLEDGE_LEVELS[KNOWLEDGE_LEVELS.length - 1];
+// The tuple is never empty, so the last element always exists.
+export const MAX_KNOWLEDGE_LEVEL: KnowledgeLevel = KNOWLEDGE_LEVELS[KNOWLEDGE_LEVELS.length - 1]!;
 
 export const KNOWLEDGE_LEVEL_VALUES: ReadonlySet<number> = new Set(KNOWLEDGE_LEVELS);
 

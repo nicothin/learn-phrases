@@ -102,7 +102,7 @@ describe('validateJson', () => {
     expect(result.data).not.toBeNull();
     expect(result.data?.meanings).toHaveLength(1);
     expect(result.data?.phrases).toHaveLength(1);
-    expect(result.data?.meanings[0].exampleIds).toEqual(['ex1']);
+    expect(result.data?.meanings[0]!.exampleIds).toEqual(['ex1']);
     expect(result.log).toHaveLength(0);
   });
 
@@ -142,9 +142,9 @@ describe('validateJson', () => {
     const result = validateJson(json);
     expect(result.data).not.toBeNull();
     expect(result.data?.meanings).toHaveLength(1);
-    expect(result.data?.meanings[0].lemma).toBe('valid');
+    expect(result.data?.meanings[0]!.lemma).toBe('valid');
     expect(result.data?.phrases).toHaveLength(1);
-    expect(result.data?.phrases[0].text).toBe('Valid phrase');
+    expect(result.data?.phrases[0]!.text).toBe('Valid phrase');
     // Expect errors for invalid entries (order may vary)
     expect(result.log).toHaveLength(2);
     const logMessages = result.log.map(l => l.message);
@@ -179,7 +179,7 @@ describe('validateJson', () => {
     });
     const result = validateJson(json);
     expect(result.data).not.toBeNull();
-    expect(result.data?.meanings[0].exampleIds).toEqual(['validId', 'invalidId']);
+    expect(result.data?.meanings[0]!.exampleIds).toEqual(['validId', 'invalidId']);
     expect(result.data?.phrases).toHaveLength(1);
     expect(result.log).toHaveLength(1); // error for invalid phrase
   });
@@ -288,7 +288,7 @@ describe('validateJson', () => {
     });
 
     const result = validateJson(json);
-    expect(result.data?.meanings[0].lastShowTimestamp).toBeUndefined();
-    expect(result.data?.phrases[0].lastShownTimestamp).toBeUndefined();
+    expect(result.data?.meanings[0]!.lastShowTimestamp).toBeUndefined();
+    expect(result.data?.phrases[0]!.lastShownTimestamp).toBeUndefined();
   });
 });

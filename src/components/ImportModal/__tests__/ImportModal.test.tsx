@@ -25,9 +25,9 @@ describe('parseImportText', () => {
 
     expect(result.errors).toHaveLength(0);
     expect(result.meanings).toHaveLength(2);
-    expect(result.meanings[0].lemma).toBe('run');
-    expect(result.meanings[1].lemma).toBe('big');
-    expect(result.meanings[1].examples).toHaveLength(2);
+    expect(result.meanings[0]!.lemma).toBe('run');
+    expect(result.meanings[1]!.lemma).toBe('big');
+    expect(result.meanings[1]!.examples).toHaveLength(2);
   });
 
   test('ignores comment lines starting with #', () => {
@@ -55,7 +55,7 @@ describe('parseImportText', () => {
 
     expect(result.meanings).toHaveLength(0);
     expect(result.errors).toHaveLength(1);
-    expect(result.errors[0].error).toContain('at least 4 lines');
+    expect(result.errors[0]!.error).toContain('at least 4 lines');
   });
 
   test('returns error when lemma is empty', () => {
@@ -65,7 +65,7 @@ describe('parseImportText', () => {
 
     expect(result.meanings).toHaveLength(0);
     expect(result.errors).toHaveLength(1);
-    expect(result.errors[0].error).toContain('at least 4 lines');
+    expect(result.errors[0]!.error).toContain('at least 4 lines');
   });
 
   test('blank line separator creates separate short blocks', () => {
@@ -75,8 +75,8 @@ describe('parseImportText', () => {
 
     expect(result.meanings).toHaveLength(0);
     expect(result.errors).toHaveLength(2);
-    expect(result.errors[0].error).toContain('at least 4 lines');
-    expect(result.errors[1].error).toContain('at least 4 lines');
+    expect(result.errors[0]!.error).toContain('at least 4 lines');
+    expect(result.errors[1]!.error).toContain('at least 4 lines');
   });
 
   test('returns error when meta line has wrong format', () => {
@@ -86,7 +86,7 @@ describe('parseImportText', () => {
 
     expect(result.meanings).toHaveLength(0);
     expect(result.errors).toHaveLength(1);
-    expect(result.errors[0].error).toContain('Expected "pos|cefrLevel" format');
+    expect(result.errors[0]!.error).toContain('Expected "pos|cefrLevel" format');
   });
 
   test('returns error when POS is invalid', () => {
@@ -96,7 +96,7 @@ describe('parseImportText', () => {
 
     expect(result.meanings).toHaveLength(0);
     expect(result.errors).toHaveLength(1);
-    expect(result.errors[0].error).toBe('Invalid part of speech "verbz"');
+    expect(result.errors[0]!.error).toBe('Invalid part of speech "verbz"');
   });
 
   test('returns error when CEFR level is invalid', () => {
@@ -106,7 +106,7 @@ describe('parseImportText', () => {
 
     expect(result.meanings).toHaveLength(0);
     expect(result.errors).toHaveLength(1);
-    expect(result.errors[0].error).toBe('Invalid CEFR level "A5"');
+    expect(result.errors[0]!.error).toBe('Invalid CEFR level "A5"');
   });
 
   test('returns error when example has no separator', () => {
@@ -116,7 +116,7 @@ describe('parseImportText', () => {
 
     expect(result.meanings).toHaveLength(0);
     expect(result.errors).toHaveLength(1);
-    expect(result.errors[0].error).toContain('missing separator');
+    expect(result.errors[0]!.error).toContain('missing separator');
   });
 
   test('returns error when example text is empty', () => {
@@ -126,7 +126,7 @@ describe('parseImportText', () => {
 
     expect(result.meanings).toHaveLength(0);
     expect(result.errors).toHaveLength(1);
-    expect(result.errors[0].error).toBe('Example text is empty');
+    expect(result.errors[0]!.error).toBe('Example text is empty');
   });
 
   test('returns error when example translation is empty', () => {
@@ -136,7 +136,7 @@ describe('parseImportText', () => {
 
     expect(result.meanings).toHaveLength(0);
     expect(result.errors).toHaveLength(1);
-    expect(result.errors[0].error).toBe('Example translation is empty');
+    expect(result.errors[0]!.error).toBe('Example translation is empty');
   });
 
   test('returns error when no examples provided', () => {
@@ -146,7 +146,7 @@ describe('parseImportText', () => {
 
     expect(result.meanings).toHaveLength(0);
     expect(result.errors).toHaveLength(1);
-    expect(result.errors[0].error).toBe('Block must have at least 4 lines: lemma, translation, pos|cefr, and at least 1 example');
+    expect(result.errors[0]!.error).toBe('Block must have at least 4 lines: lemma, translation, pos|cefr, and at least 1 example');
   });
 
   test('mixed valid and invalid blocks', () => {
@@ -155,7 +155,7 @@ describe('parseImportText', () => {
     const result = parseImportText(input);
 
     expect(result.meanings).toHaveLength(1);
-    expect(result.meanings[0].lemma).toBe('run');
+    expect(result.meanings[0]!.lemma).toBe('run');
     expect(result.errors).toHaveLength(1);
   });
 
@@ -164,7 +164,7 @@ describe('parseImportText', () => {
 
     const result = parseImportText(input);
 
-    expect(result.errors[0].rawText).toBe(input);
+    expect(result.errors[0]!.rawText).toBe(input);
   });
 
   test('trims whitespace from all fields', () => {
@@ -172,11 +172,11 @@ describe('parseImportText', () => {
 
     const result = parseImportText(input);
 
-    expect(result.meanings[0].lemma).toBe('run');
-    expect(result.meanings[0].translation).toBe('бегать');
-    expect(result.meanings[0].pos).toBe('verb');
-    expect(result.meanings[0].examples[0].text).toBe('I run');
-    expect(result.meanings[0].examples[0].translation).toBe('Я бегу');
+    expect(result.meanings[0]!.lemma).toBe('run');
+    expect(result.meanings[0]!.translation).toBe('бегать');
+    expect(result.meanings[0]!.pos).toBe('verb');
+    expect(result.meanings[0]!.examples[0]!.text).toBe('I run');
+    expect(result.meanings[0]!.examples[0]!.translation).toBe('Я бегу');
   });
 
   test('returns empty result for empty input', () => {
@@ -202,7 +202,7 @@ describe('parseImportText', () => {
       const input = `word\nслово\n${pos}|A1\nexample --- пример`;
       const result = parseImportText(input);
       expect(result.errors).toHaveLength(0);
-      expect(result.meanings[0].pos).toBe(pos);
+      expect(result.meanings[0]!.pos).toBe(pos);
     }
   });
 
@@ -213,7 +213,7 @@ describe('parseImportText', () => {
       const input = `word\nслово\nnoun|${level}\nexample --- пример`;
       const result = parseImportText(input);
       expect(result.errors).toHaveLength(0);
-      expect(result.meanings[0].cefrLevel).toBe(level);
+      expect(result.meanings[0]!.cefrLevel).toBe(level);
     }
   });
 
@@ -225,8 +225,8 @@ describe('parseImportText', () => {
 
       expect(result.errors).toHaveLength(0);
       expect(result.meanings).toHaveLength(1);
-      expect(result.meanings[0].description).toBe('basic meaning');
-      expect(result.meanings[0].examples).toHaveLength(1);
+      expect(result.meanings[0]!.description).toBe('basic meaning');
+      expect(result.meanings[0]!.examples).toHaveLength(1);
     });
 
     test('parses block with multi-line description preserving blank lines', () => {
@@ -235,7 +235,7 @@ describe('parseImportText', () => {
       const result = parseImportText(input);
 
       expect(result.errors).toHaveLength(0);
-      expect(result.meanings[0].description).toBe('line 1\n\n\nline 3');
+      expect(result.meanings[0]!.description).toBe('line 1\n\n\nline 3');
     });
 
     test('parses block with multiple examples after description', () => {
@@ -244,8 +244,8 @@ describe('parseImportText', () => {
       const result = parseImportText(input);
 
       expect(result.errors).toHaveLength(0);
-      expect(result.meanings[0].description).toBe('desc');
-      expect(result.meanings[0].examples).toHaveLength(2);
+      expect(result.meanings[0]!.description).toBe('desc');
+      expect(result.meanings[0]!.examples).toHaveLength(2);
     });
 
     test('backward compatible: block without description still works', () => {
@@ -254,7 +254,7 @@ describe('parseImportText', () => {
       const result = parseImportText(input);
 
       expect(result.errors).toHaveLength(0);
-      expect(result.meanings[0].description).toBeUndefined();
+      expect(result.meanings[0]!.description).toBeUndefined();
     });
 
     test('preserves raw text in errors with restored = markers', () => {
@@ -263,8 +263,8 @@ describe('parseImportText', () => {
       const result = parseImportText(input);
 
       expect(result.errors).toHaveLength(1);
-      expect(result.errors[0].rawText).toContain('=');
-      expect(result.errors[0].rawText).toContain('desc');
+      expect(result.errors[0]!.rawText).toContain('=');
+      expect(result.errors[0]!.rawText).toContain('desc');
     });
 
     test('mixed blocks: some with description, some without', () => {
@@ -274,8 +274,8 @@ describe('parseImportText', () => {
 
       expect(result.errors).toHaveLength(0);
       expect(result.meanings).toHaveLength(2);
-      expect(result.meanings[0].description).toBeUndefined();
-      expect(result.meanings[1].description).toBe('large size');
+      expect(result.meanings[0]!.description).toBeUndefined();
+      expect(result.meanings[1]!.description).toBe('large size');
     });
 
     test('ignores = with extra characters (not a standalone marker)', () => {
@@ -284,9 +284,9 @@ describe('parseImportText', () => {
       const result = parseImportText(input);
 
       expect(result.errors).toHaveLength(0);
-      expect(result.meanings[0].description).toBeUndefined();
-      expect(result.meanings[0].examples).toHaveLength(2);
-      expect(result.meanings[0].examples[0].text).toBe('= some text');
+      expect(result.meanings[0]!.description).toBeUndefined();
+      expect(result.meanings[0]!.examples).toHaveLength(2);
+      expect(result.meanings[0]!.examples[0]!.text).toBe('= some text');
     });
   });
 });

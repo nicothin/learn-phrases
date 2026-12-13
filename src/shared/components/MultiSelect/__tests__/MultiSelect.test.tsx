@@ -103,7 +103,7 @@ describe('MultiSelect', () => {
   test('removes tag on close button click', async () => {
     const { user } = setup({ value: ['1', '2'] });
 
-    await user.click(screen.getAllByRole('button', { name: 'Remove' })[0]);
+    await user.click(screen.getAllByRole('button', { name: 'Remove' })[0]!);
 
     expect(screen.getAllByRole('button', { name: 'Remove' })).toHaveLength(1);
   });

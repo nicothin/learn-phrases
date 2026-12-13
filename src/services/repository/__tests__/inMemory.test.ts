@@ -45,7 +45,7 @@ describe('in-memory repository', () => {
 
     await expect(repository.applyImport(plan)).rejects.toBeInstanceOf(DomainError);
     expect(await repository.getPhraseById('new-phrase')).toBeUndefined();
-    expect((await repository.getAllMeanings())[0].translation).toBe('бегать');
+    expect((await repository.getAllMeanings())[0]!.translation).toBe('бегать');
   });
 
   test('T12: deleting a phrase removes its id from every meaning', async () => {
@@ -87,6 +87,6 @@ describe('in-memory repository', () => {
       blockIndex: 1,
     });
     expect(meanings).toHaveLength(1);
-    expect(meanings[0].lemma).toBe('run');
+    expect(meanings[0]!.lemma).toBe('run');
   });
 });

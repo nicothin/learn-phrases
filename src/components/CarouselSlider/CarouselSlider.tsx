@@ -55,9 +55,9 @@ function CarouselSliderInner<T>(
   const prevIndex = getPrevIndex(actualIndex, items.length, loop);
   const nextIndex = getNextIndex(actualIndex, items.length, loop);
 
-  const currentItem = items[actualIndex] as T | undefined;
-  const prevItem = prevIndex !== null ? items[prevIndex] : null;
-  const nextItem = nextIndex !== null ? items[nextIndex] : null;
+  const currentItem = items[actualIndex];
+  const prevItem = prevIndex !== null ? items[prevIndex] : undefined;
+  const nextItem = nextIndex !== null ? items[nextIndex] : undefined;
 
   const applyIndex = useCallback((index: number) => {
     if (controlledIndex === undefined) {
@@ -72,11 +72,15 @@ function CarouselSliderInner<T>(
     if (!loop && actualIndex >= items.length - 1) return undefined;
 
     const nextIndexResult = (actualIndex + 1) % items.length;
+    const current = items[actualIndex];
+    const next = items[nextIndexResult];
+
+    if (current === undefined || next === undefined) return undefined;
 
     applyIndex(nextIndexResult);
-    onGoToNext?.(items[actualIndex], items[nextIndexResult]);
+    onGoToNext?.(current, next);
 
-    return items[nextIndexResult];
+    return next;
   }, [items, loop, actualIndex, applyIndex, onGoToNext]);
 
   const goToPrev = useCallback(() => {
@@ -84,11 +88,15 @@ function CarouselSliderInner<T>(
     if (!loop && actualIndex <= 0) return undefined;
 
     const prevIndexResult = (actualIndex - 1 + items.length) % items.length;
+    const current = items[actualIndex];
+    const prev = items[prevIndexResult];
+
+    if (current === undefined || prev === undefined) return undefined;
 
     applyIndex(prevIndexResult);
-    onGoToPrev?.(items[actualIndex], items[prevIndexResult]);
+    onGoToPrev?.(current, prev);
 
-    return items[prevIndexResult];
+    return prev;
   }, [items, loop, actualIndex, applyIndex, onGoToPrev]);
 
   const goToIndex = useCallback((index: number) => {
@@ -126,13 +134,13 @@ function CarouselSliderInner<T>(
   return (
     <div className={`carousel-slider${className ? ` ${className}` : ''}`}>
       <div key={`prev-${actualIndex}`} className="carousel-slider__slide carousel-slider__slide--prev">
-        {prevItem !== null && renderItem(prevItem)}
+        {prevItem !== undefined && renderItem(prevItem)}
       </div>
       <div key={`current-${actualIndex}`} className="carousel-slider__slide carousel-slider__slide--current">
         {currentItem !== undefined && renderItem(currentItem)}
       </div>
       <div key={`next-${actualIndex}`} className="carousel-slider__slide carousel-slider__slide--next">
-        {nextItem !== null && renderItem(nextItem)}
+        {nextItem !== undefined && renderItem(nextItem)}
       </div>
     </div>
   );
