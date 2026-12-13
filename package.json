@@ -1,19 +1,26 @@
 {
   "name": "lp4",
   "private": true,
-  "version": "4.1.3",
+  "version": "4.1.4",
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "start": "vite",
     "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
     "lint": "eslint --fix .",
+    "lint:ci": "eslint .",
     "lint:css": "stylelint --fix \"**/*.css\"",
+    "lint:css:ci": "stylelint \"**/*.css\"",
     "lint:staged": "lint-staged",
     "prepare": "git config core.hooksPath .git-hooks",
     "preview": "vite preview",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "verify": "npm run typecheck && npm run lint:ci && npm run lint:css:ci && npm test && npm run build"
   },
   "dependencies": {
     "@octokit/core": "^7.0.6",
