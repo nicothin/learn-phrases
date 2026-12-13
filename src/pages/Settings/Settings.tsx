@@ -63,7 +63,7 @@ export function Settings() {
 
       <p className="text-secondary">
         Settings are stored in this browser only. After the token is saved, round gist
-        buttons appear at the top right of every other page.
+        buttons appear in the Admin header.
       </p>
 
       <section className="settings__section">

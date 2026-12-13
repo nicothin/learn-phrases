@@ -6,7 +6,6 @@ import { useHydrate } from './hooks/useHydrate';
 import { useTheme } from './hooks/useTheme';
 import { MainMenu } from './components/MainMenu/MainMenu';
 import { ThemeToggle } from './components/ThemeToggle/ThemeToggle';
-import { GistSyncButtons } from './components/GistSyncButtons/GistSyncButtons';
 import { Learn } from './pages/Learn/Learn';
 import { Admin } from './pages/Admin/Admin';
 import { About } from './pages/About/About';
@@ -36,8 +35,6 @@ function App() {
           </div>
         </div>
       )}
-
-      {isHydrated && <GistSyncButtons />}
 
       <div className="app__content">
         {isHydrated ? (

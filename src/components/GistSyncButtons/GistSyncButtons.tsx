@@ -1,22 +1,19 @@
-import { useLocation } from 'react-router-dom';
-
 import { Button, Icon } from '@shared/components';
 import { useGistSync } from '../../hooks/useGistSync';
 import { useStore } from '../../services/store';
 
-import './GistSyncButtons.css';
+type GistSyncButtonsProps = {
+  className?: string;
+};
 
-const SETTINGS_PATH = '/settings';
-
-export const GistSyncButtons = () => {
+export const GistSyncButtons = ({ className }: GistSyncButtonsProps) => {
   const githubToken = useStore((state) => state.settings.githubToken);
-  const { pathname } = useLocation();
   const { isBusy, saveToGist, loadFromGist } = useGistSync();
 
-  if (!githubToken || pathname === SETTINGS_PATH) return null;
+  if (!githubToken) return null;
 
   return (
-    <div className="gist-sync">
+    <div className={className}>
       <Button
         circle
         variant="secondary"

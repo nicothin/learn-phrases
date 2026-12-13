@@ -1,16 +1,11 @@
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
 
 import { useStore } from '../../../services/store';
 import { GistSyncButtons } from '../GistSyncButtons';
 
 const originalSettings = useStore.getState().settings;
 
-const renderAt = (path: string) => render(
-  <MemoryRouter initialEntries={[path]}>
-    <GistSyncButtons />
-  </MemoryRouter>,
-);
+const renderButtons = () => render(<GistSyncButtons className="admin__gist-sync" />);
 
 const setToken = (githubToken: string) => {
   useStore.setState({
@@ -24,26 +19,18 @@ describe('GistSyncButtons', () => {
   });
 
   test('renders nothing without a token', () => {
-    renderAt('/');
+    const { container } = renderButtons();
 
-    expect(screen.queryByRole('button', { name: 'Save to gist' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Load from gist' })).not.toBeInTheDocument();
+    expect(container).toBeEmptyDOMElement();
   });
 
-  test('renders both buttons when a token is set', () => {
+  test('renders both buttons with the page provided class', () => {
     setToken('token');
 
-    renderAt('/');
+    const { container } = renderButtons();
 
+    expect(container.firstChild).toHaveClass('admin__gist-sync');
     expect(screen.getByRole('button', { name: 'Save to gist' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Load from gist' })).toBeInTheDocument();
-  });
-
-  test('stays hidden on the settings page', () => {
-    setToken('token');
-
-    renderAt('/settings');
-
-    expect(screen.queryByRole('button', { name: 'Save to gist' })).not.toBeInTheDocument();
   });
 });

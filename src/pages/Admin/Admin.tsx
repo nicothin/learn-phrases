@@ -4,6 +4,7 @@ import { useUIStore } from '../../services/store/uiStore';
 import { deletePhrase } from '../../services/store/commands';
 import { MeaningCard } from '../../components/MeaningCard/MeaningCard';
 import { ExamplePhraseCard } from '../../components/ExamplePhraseCard/ExamplePhraseCard';
+import { GistSyncButtons } from '../../components/GistSyncButtons/GistSyncButtons';
 import { AddEntityButton } from './components/AddEntityButton';
 import { Button, InputText, Icon, Pagination, Confirm } from '@shared/components';
 import { exportBackup } from '../../services/fileService';
@@ -156,6 +157,7 @@ export function Admin() {
           totalPages={totalPages}
           onPageChange={setCurrentPage}
         />
+        <GistSyncButtons className="admin__gist-sync" />
       </div>
 
       <div className="admin__actions">
