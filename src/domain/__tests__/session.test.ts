@@ -65,8 +65,8 @@ describe('learning session domain', () => {
     const [updated] = await repository.getAllMeanings();
 
     expect(reconciled.items).toEqual(session.items);
-    expect(updated.translation).toBe('новый перевод');
-    expect(updated.lastShowTimestamp).toBe(111);
+    expect(updated!.translation).toBe('новый перевод');
+    expect(updated!.lastShowTimestamp).toBe(111);
   });
 
   test('T2: scheduling edits keep the current session but affect the next one', async () => {
@@ -102,7 +102,7 @@ describe('learning session domain', () => {
     const phrasesById = indexPhrases(await repository.getAllPhrases());
 
     expect(reconciled.items).toEqual([{ meaningId: 'm1', phraseId: 'p2' }]);
-    expect(reconciled.items[0].phraseId).toBe(selectPhrase(updatedMeaning, phrasesById)?.id);
+    expect(reconciled.items[0]!.phraseId).toBe(selectPhrase(updatedMeaning!, phrasesById)?.id);
   });
 
   test('T4: deleting the last phrase removes only its item and keeps the order', async () => {

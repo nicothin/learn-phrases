@@ -118,11 +118,15 @@ export function useMultiSelect({
         }
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        if (isOpen && highlightedIndex >= 0 && highlightedIndex < filteredOptions.length) {
-          addValue(filteredOptions[highlightedIndex].value);
+        const option = filteredOptions[highlightedIndex];
+
+        if (isOpen && option) {
+          addValue(option.value);
         }
       } else if (e.key === 'Backspace' && inputValue === '' && value.length > 0) {
-        removeValue(value[value.length - 1]);
+        const lastValue = value[value.length - 1];
+
+        if (lastValue !== undefined) removeValue(lastValue);
       } else if (e.key === 'Escape') {
         e.preventDefault();
         close();

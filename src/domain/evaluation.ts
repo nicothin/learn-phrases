@@ -20,7 +20,7 @@ export const computeEvaluation = ({
   const delta = result === 'correct' ? 1 : -1;
   const level = Math.min(MAX_KNOWLEDGE_LEVEL, Math.max(MIN_KNOWLEDGE_LEVEL, meaning.knowledgeLvl + delta)) as Meaning['knowledgeLvl'];
   const showAfterTimestamp = result === 'correct'
-    ? now + REPEAT_INTERVALS_DAYS[level - 1] * MS_PER_DAY
+    ? now + REPEAT_INTERVALS_DAYS[level - 1]! * MS_PER_DAY
     : now;
 
   return {

@@ -61,7 +61,7 @@ describe('import planning', () => {
     expect(result.merged).toBe(1);
     expect(result.phrasesCreated).toBe(0);
     expect(result.phrasesReused).toBe(1);
-    expect(after.exampleIds).toEqual(meanings[0].exampleIds);
+    expect(after!.exampleIds).toEqual(meanings[0]!.exampleIds);
     expect(await repository.getAllPhrases()).toHaveLength(1);
   });
 
@@ -85,8 +85,8 @@ describe('import planning', () => {
 
     const [restored] = await repository.getAllMeanings();
 
-    expect(restored.id).toBe('m1');
-    expect(restored.exampleIds).toEqual(['p1']);
+    expect(restored!.id).toBe('m1');
+    expect(restored!.exampleIds).toEqual(['p1']);
   });
 
   test('T9: duplicate lemma and pos inside one batch merge into one meaning', async () => {
@@ -116,7 +116,7 @@ describe('import planning', () => {
     const phrases = await repository.getAllPhrases();
 
     expect(meanings).toHaveLength(1);
-    expect(meanings[0].exampleIds).toHaveLength(2);
+    expect(meanings[0]!.exampleIds).toHaveLength(2);
     expect(phrases).toHaveLength(2);
   });
 
@@ -155,13 +155,13 @@ describe('import planning', () => {
     expect(plan.phrasesToCreate).toHaveLength(0);
     expect(plan.stats.phrasesReused).toBe(1);
     expect(plan.stats.translationConflicts).toBe(1);
-    expect(plan.meaningsToCreate[0].exampleIds).toEqual(['p1']);
+    expect(plan.meaningsToCreate[0]!.exampleIds).toEqual(['p1']);
 
     await repository.applyImport(plan);
 
     const [phrase] = await repository.getAllPhrases();
 
-    expect(phrase.translation).toBe('Открой файл');
+    expect(phrase!.translation).toBe('Открой файл');
   });
 
   test('T18: manual identity collisions are detected', () => {

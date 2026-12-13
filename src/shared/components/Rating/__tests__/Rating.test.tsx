@@ -20,7 +20,7 @@ describe('Rating', () => {
     const { user } = setup(<Rating level={0} maxLevel={5} onChange={onChange} />);
 
     const items = screen.getAllByRole('button');
-    await user.click(items[2]);
+    await user.click(items[2]!);
 
     expect(onChange).toHaveBeenCalledWith(3);
   });
@@ -44,7 +44,7 @@ describe('Rating', () => {
     const { user } = setup(<Rating minLevel={3} maxLevel={6} level={3} onChange={onChange} />);
 
     const items = screen.getAllByRole('button');
-    await user.click(items[1]);
+    await user.click(items[1]!);
 
     expect(onChange).toHaveBeenCalledWith(4);
   });

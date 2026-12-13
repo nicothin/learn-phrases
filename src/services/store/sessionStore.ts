@@ -18,10 +18,13 @@ interface SessionState {
 
 const isSameSelection = (left: SelectedItem[], right: SelectedItem[]): boolean => (
   left.length === right.length
-  && left.every((item, index) => (
-    item.meaningId === right[index].meaningId
-    && item.phraseId === right[index].phraseId
-  ))
+  && left.every((item, index) => {
+    const other = right[index];
+
+    return other !== undefined
+      && item.meaningId === other.meaningId
+      && item.phraseId === other.phraseId;
+  })
 );
 
 const reconcileFromStore = (

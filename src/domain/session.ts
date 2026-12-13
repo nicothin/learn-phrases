@@ -191,7 +191,13 @@ export const shuffleItems = <T>(items: T[], random: () => number = Math.random):
 
   for (let index = result.length - 1; index > 0; index--) {
     const swapIndex = Math.floor(random() * (index + 1));
-    [result[index], result[swapIndex]] = [result[swapIndex], result[index]];
+    const current = result[index];
+    const swap = result[swapIndex];
+
+    if (current === undefined || swap === undefined) continue;
+
+    result[index] = swap;
+    result[swapIndex] = current;
   }
 
   return result;

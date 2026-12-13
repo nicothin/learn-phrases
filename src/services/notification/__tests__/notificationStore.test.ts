@@ -21,7 +21,7 @@ describe('notificationStore', () => {
 
     const [item1, item2] = notificationStore.getSnapshot();
 
-    expect(item2.id).toBeGreaterThan(item1.id);
+    expect(item2!.id).toBeGreaterThan(item1!.id);
   });
 
   test('removes an item by id', () => {
@@ -29,12 +29,12 @@ describe('notificationStore', () => {
     notificationStore.add({ text: 'B' });
     const [, second] = notificationStore.getSnapshot();
 
-    notificationStore.remove(second.id);
+    notificationStore.remove(second!.id);
 
     const items = notificationStore.getSnapshot();
 
     expect(items).toHaveLength(1);
-    expect(items[0].text).toBe('A');
+    expect(items[0]!.text).toBe('A');
   });
 
   test('notifies listener on add', () => {
@@ -53,7 +53,7 @@ describe('notificationStore', () => {
     listener.mockClear();
 
     const [item] = notificationStore.getSnapshot();
-    notificationStore.remove(item.id);
+    notificationStore.remove(item!.id);
 
     expect(listener).toHaveBeenCalledTimes(1);
   });

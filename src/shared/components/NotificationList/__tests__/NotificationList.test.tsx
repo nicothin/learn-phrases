@@ -44,7 +44,7 @@ describe('NotificationList', () => {
     expect(screen.getAllByRole('alert')).toHaveLength(2);
 
     const [first] = notificationStore.getSnapshot();
-    notificationStore.remove(first.id);
+    notificationStore.remove(first!.id);
     rerender(<NotificationList />);
 
     const alerts = screen.getAllByRole('alert');

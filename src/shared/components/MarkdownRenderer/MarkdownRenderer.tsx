@@ -20,7 +20,7 @@ function parseInline(text: string): ReactNode {
   if (!match) return text;
 
   const before = text.slice(0, match.index);
-  const inner = match[1];
+  const inner = match[1] ?? '';
   const after = text.slice(match.index + match[0].length);
   const Tag = match[0].startsWith('**') ? 'strong' : 'del';
 

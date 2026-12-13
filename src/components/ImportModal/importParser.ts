@@ -28,15 +28,20 @@ function extractDescriptionRegions(text: string): { cleanText: string; descripti
   const markers: number[] = [];
 
   for (let i = 0; i < lines.length; i++) {
-    if (lines[i].trim() === DESC_MARKER) {
+    if (lines[i]?.trim() === DESC_MARKER) {
       markers.push(i);
     }
   }
 
   const pairCount = Math.floor(markers.length / 2);
   const pairs: [number, number][] = [];
-  for (let i = 0; i < pairCount * 2; i += 2) {
-    pairs.push([markers[i], markers[i + 1]]);
+  for (let i = 0; i < pairCount; i += 1) {
+    const start = markers[i * 2];
+    const end = markers[i * 2 + 1];
+
+    if (start === undefined || end === undefined) continue;
+
+    pairs.push([start, end]);
   }
 
   if (pairs.length === 0) {
@@ -96,9 +101,9 @@ export function parseImportText(text: string): ImportParseResult {
       continue;
     }
 
-    const lemma = contentLines[0];
-    const translation = contentLines[1];
-    const meta = contentLines[2];
+    const lemma = contentLines[0] ?? '';
+    const translation = contentLines[1] ?? '';
+    const meta = contentLines[2] ?? '';
 
     if (!lemma) {
       errors.push({ blockIndex, rawText: restoreRawText(raw, descriptions), error: 'Lemma is empty' });
@@ -131,9 +136,10 @@ export function parseImportText(text: string): ImportParseResult {
 
     let description: string | undefined;
     let exampleStartIndex = 3;
+    const fourthLine = contentLines[3] ?? '';
 
-    if (contentLines[3].startsWith(DESC_PLACEHOLDER_PREFIX) && contentLines[3].endsWith(DESC_PLACEHOLDER_SUFFIX)) {
-      const descIndex = Number(contentLines[3].slice(DESC_PLACEHOLDER_PREFIX.length, -DESC_PLACEHOLDER_SUFFIX.length));
+    if (fourthLine.startsWith(DESC_PLACEHOLDER_PREFIX) && fourthLine.endsWith(DESC_PLACEHOLDER_SUFFIX)) {
+      const descIndex = Number(fourthLine.slice(DESC_PLACEHOLDER_PREFIX.length, -DESC_PLACEHOLDER_SUFFIX.length));
       description = descriptions[descIndex];
       exampleStartIndex = 4;
     }
@@ -151,8 +157,8 @@ export function parseImportText(text: string): ImportParseResult {
         continue;
       }
 
-      const exText = sepMatch[1].trim();
-      const exTranslation = sepMatch[2].trim();
+      const exText = (sepMatch[1] ?? '').trim();
+      const exTranslation = (sepMatch[2] ?? '').trim();
 
       if (!exText) {
         errors.push({ blockIndex, rawText: restoreRawText(raw, descriptions), error: 'Example text is empty' });
