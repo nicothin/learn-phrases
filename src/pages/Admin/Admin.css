@@ -36,6 +36,12 @@
   gap: var(--gap-m);
 }
 
+.admin__gist-sync {
+  display: flex;
+  gap: var(--gap-m);
+  align-items: center;
+}
+
 .admin__grid {
   display: grid;
   gap: var(--gap-l);

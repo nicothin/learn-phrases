@@ -35,6 +35,9 @@ Language proficiency level per the Common European Framework of Reference: A1, A
 **Session**:
 A set of up to 42 LearningItems (meaning + chosen phrase) assembled by the selection algorithm for one learning cycle. Page refresh = new session.
 
+**Gist backup**:
+A full copy of all Meanings and Phrases stored as `learn-phrases.json` in a GitHub gist. Settings, the token and the gist id are never part of the backup. Loading a gist backup merges it into the local data through the same import path as a JSON file.
+
 ## Tag
 
 Reusable tag/badge component (`src/shared/components/Tag/`). Renders an inline pill. Props:

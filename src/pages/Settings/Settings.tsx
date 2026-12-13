@@ -1,17 +1,106 @@
+import { useState } from 'react';
+
+import { Button, InputText } from '@shared/components';
 import { LayoutText } from '@shared/layouts/LayoutText/LayoutText';
 import { useStore } from '../../services/store';
+import { normalizeGistId } from '../../services/gist/normalizeGistId';
+import { NOTIFICATION_TYPE, notification } from '../../services/notification';
+
+import './Settings.css';
+
+const GITHUB_TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=gist&description=Learn%20Phrases';
+
+const getErrorMessage = (error: unknown): string => (
+  error instanceof Error ? error.message : 'Unknown error'
+);
 
 export function Settings() {
   const settings = useStore((s) => s.settings);
-  console.info('settings', settings);
-  // const updateSettings = useStore((s) => s.updateSettings);
+  const updateSettings = useStore((s) => s.updateSettings);
+
+  const [token, setToken] = useState(settings.githubToken);
+  const [gistId, setGistId] = useState(settings.gistId);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleSaveSettings = async () => {
+    const nextToken = token.trim();
+    const rawGistId = gistId.trim();
+    const nextGistId = rawGistId ? normalizeGistId(rawGistId) : '';
+
+    if (nextGistId === null) {
+      notification.add({
+        text: 'Invalid gist ID',
+        type: NOTIFICATION_TYPE.ERROR,
+        description: 'Paste a gist ID or a gist URL.',
+      });
+
+      return;
+    }
+
+    setIsSaving(true);
+
+    try {
+      await updateSettings({ githubToken: nextToken, gistId: nextGistId });
+
+      setToken(nextToken);
+      setGistId(nextGistId);
+
+      notification.add({ text: 'Settings saved', type: NOTIFICATION_TYPE.SUCCESS });
+    } catch (error) {
+      notification.add({
+        text: 'Could not save settings',
+        type: NOTIFICATION_TYPE.ERROR,
+        description: getErrorMessage(error),
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   return (
-    <LayoutText>
-      <div>
-        <h1>Settings</h1>
-        <p>Under construction.</p>
-      </div>
+    <LayoutText className="settings">
+      <h1>Settings</h1>
+
+      <p className="text-secondary">
+        Settings are stored in this browser only. After the token is saved, round gist
+        buttons appear in the Admin header.
+      </p>
+
+      <section className="settings__section">
+        <h2>GitHub gist</h2>
+
+        <div className="settings__form">
+          <InputText
+            name="github-token"
+            label="GitHub token"
+            value={token}
+            onChange={setToken}
+            placeholder="ghp_..."
+            description={(
+              <>
+                Classic personal access token with the <code>gist</code> scope.{' '}
+                <a href={GITHUB_TOKEN_URL} target="_blank" rel="noreferrer">Create a token</a>.
+                Stored in this browser without encryption.
+              </>
+            )}
+          />
+
+          <InputText
+            name="gist-id"
+            label="Gist ID"
+            value={gistId}
+            onChange={setGistId}
+            placeholder="Paste an ID or a gist URL"
+            description="Leave empty to create a new secret gist. The file is always learn-phrases.json."
+          />
+        </div>
+
+        <div className="settings__actions">
+          <Button variant="secondary" disabled={isSaving} onClick={handleSaveSettings}>
+            {isSaving ? 'Saving settings...' : 'Save settings'}
+          </Button>
+        </div>
+      </section>
     </LayoutText>
   );
 }
