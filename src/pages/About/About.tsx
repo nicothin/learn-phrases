@@ -3,7 +3,15 @@ import { LayoutText } from '../../shared/layouts/LayoutText/LayoutText';
 export function About() {
   return <LayoutText><h1>About</h1>
 
-      <p>TODO</p>
+      <p>
+        Learn Phrases is a flashcard app for learning foreign words with spaced repetition.
+        Add meanings with translations and examples, then review them when they are due.
+      </p>
+
+      <p>
+        All data is stored locally in your browser (IndexedDB). There is no server and no
+        account. Keep a backup as a JSON file or in a private GitHub gist.
+      </p>
 
       <h2>Links</h2>
 

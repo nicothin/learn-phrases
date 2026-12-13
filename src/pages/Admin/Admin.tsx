@@ -1,24 +1,15 @@
 import { useState, useRef } from 'react';
 import { useStore } from '../../services/store';
 import { useUIStore } from '../../services/store/uiStore';
-import { applyImport, deletePhrase } from '../../services/store/commands';
+import { deletePhrase } from '../../services/store/commands';
 import { MeaningCard } from '../../components/MeaningCard/MeaningCard';
 import { ExamplePhraseCard } from '../../components/ExamplePhraseCard/ExamplePhraseCard';
 import { AddEntityButton } from './components/AddEntityButton';
 import { Button, InputText, Icon, Pagination, Confirm } from '@shared/components';
 import { exportBackup } from '../../services/fileService';
-import { validateJson } from '../../services/jsonValidation';
-import {
-  IMPORT_ERROR_CODE,
-  checkVersionCompatibility,
-  formatImportSummary,
-  makeImportError,
-  planBackupImport,
-} from '../../domain/import';
-import type { ImportError } from '../../domain/import';
+import { importBackupFromText } from '../../services/backupImport';
 import { notification, NOTIFICATION_TYPE } from '../../services/notification';
-import type { ExamplePhrase, Log } from '../../types';
-import { version } from '../../../package.json';
+import type { ExamplePhrase } from '../../types';
 
 import './Admin.css';
 
@@ -30,10 +21,6 @@ const GRID_TEMPLATE_MEANINGS = 'repeat(auto-fill, minmax(240px, 1fr))';
 const GRID_TEMPLATE_PHRASES = 'repeat(auto-fill, minmax(360px, 1fr))';
 
 type Mode = typeof MODE_MEANINGS | typeof MODE_PHRASES;
-
-const toImportError = (log: Log): ImportError => (
-  makeImportError(IMPORT_ERROR_CODE.VALIDATION, log.message, { details: log.details })
-);
 
 export function Admin() {
   const meanings = useStore((s) => s.meanings);
@@ -67,65 +54,9 @@ export function Admin() {
 
     try {
       const text = await file.text();
-      const validation = validateJson(text);
+      const notifications = await importBackupFromText(text);
 
-      if (!validation.data) {
-        for (const log of validation.log) {
-          notification.add({
-            text: log.message,
-            type: NOTIFICATION_TYPE.ERROR,
-            description: log.details,
-          });
-        }
-        return;
-      }
-
-      const versionCheck = checkVersionCompatibility({
-        fileVersion: validation.data.meta.version,
-        currentVersion: version,
-      });
-
-      if (!versionCheck.ok) {
-        notification.add({
-          text: 'Import rejected',
-          type: NOTIFICATION_TYPE.ERROR,
-          description: versionCheck.message,
-        });
-        return;
-      }
-
-      const { meanings, phrases } = useStore.getState();
-      const plan = planBackupImport({
-        data: validation.data,
-        currentMeanings: Object.values(meanings),
-        currentPhrases: Object.values(phrases),
-      });
-      const errors = [...validation.log.map(toImportError), ...plan.errors];
-
-      exportBackup({ filenameSuffix: 'backup_before_import' });
-
-      const result = await applyImport({ ...plan, errors });
-      const summary = formatImportSummary(result);
-      const description = [
-        versionCheck.message,
-        result.translationConflicts > 0
-          ? `${result.translationConflicts} translation conflict(s): existing translations were kept.`
-          : undefined,
-      ].filter(Boolean).join(' ') || undefined;
-
-      notification.add({
-        text: `${summary}.`,
-        type: NOTIFICATION_TYPE.SUCCESS,
-        description,
-      });
-
-      for (const error of result.errors) {
-        notification.add({
-          text: error.message,
-          type: NOTIFICATION_TYPE.ERROR,
-          description: error.details,
-        });
-      }
+      notifications.forEach((payload) => notification.add(payload));
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
       notification.add({

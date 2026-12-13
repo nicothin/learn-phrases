@@ -1,0 +1,16 @@
+.settings__section {
+  margin-top: var(--gap-l);
+}
+
+.settings__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-m);
+}
+
+.settings__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-m);
+  margin-top: var(--gap-l);
+}
