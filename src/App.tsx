@@ -15,10 +15,10 @@ import { useUIStore } from './services/store/uiStore';
 import { MeaningFormModal } from './components/MeaningFormModal/MeaningFormModal';
 import { ExamplePhraseFormModal } from './components/ExamplePhraseFormModal/ExamplePhraseFormModal';
 import { ImportModal } from './components/ImportModal/ImportModal';
-import { NotificationList } from '@shared/components';
+import { Button, NotificationList } from '@shared/components';
 
 function App() {
-  const isHydrated = useHydrate();
+  const { isHydrated, hydrateError, retry } = useHydrate();
 
   useTheme();
   const editableMeaning = useUIStore((s) => s.editableMeaning);
@@ -45,6 +45,15 @@ function App() {
             <Route path="settings" element={<Settings />} />
             <Route path="*" element={<PageNotFound />} />
           </Routes>
+        ) : hydrateError ? (
+          <div className="app__error" role="alert">
+            <h1 className="app__error-title">Could not load data</h1>
+            <p className="app__error-text">{hydrateError}</p>
+            <p className="app__error-text">
+              Data lives in this browser. Check that storage access is allowed and try again.
+            </p>
+            <Button variant="secondary" onClick={retry}>Try again</Button>
+          </div>
         ) : (
           <p className="app__loading">Loading...</p>
         )}
