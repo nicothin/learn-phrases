@@ -43,8 +43,8 @@ jobs:
       - name: Lint CSS
         run: npm run lint:css:ci
 
-      - name: Test
-        run: npm test
+      - name: Test with coverage
+        run: npm run test:coverage
 
       - name: Build
         run: npm run build
