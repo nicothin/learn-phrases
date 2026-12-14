@@ -5,6 +5,13 @@
   for = "/*"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    # The two sha256 hashes cover the inline scripts in index.html. If you edit one of them,
+    # rebuild and replace its hash, otherwise the browser blocks it.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-g6J8p68rmsGmrcnZSAAzdrVFALSMw0GQnI3BIkO5mik=' 'sha256-6eHjfZwaonTbuRHvKpjzX4zMAwFikYE22fC/e+qXSXQ='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 
 [[headers]]
   for = "/assets/*"

@@ -75,9 +75,18 @@ export function Settings() {
             placeholder="ghp_..."
             description={(
               <>
-                Classic personal access token with the <code>gist</code> scope.{' '}
+                Classic personal access token with only the <code>gist</code> scope: it can
+                read and write your gists and nothing else.{' '}
                 <a href={GITHUB_TOKEN_URL} target="_blank" rel="noreferrer">Create a token</a>.
-                Stored in this browser without encryption.
+                Stored in this browser without encryption, never sent anywhere except
+                api.github.com. Revoke it on GitHub when you no longer need sync.{' '}
+                <a
+                  href="https://github.com/nicothin/learn-phrases/blob/master/docs/security.md"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Threat model
+                </a>.
               </>
             )}
           />

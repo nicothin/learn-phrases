@@ -158,18 +158,18 @@ export function Learn() {
           onIndexChange={handleIndexChange}
         />
         <div className="learn__actions">
-          <Button className="learn__actions-btn" variant="secondary" circle disabled={isLocked} onClick={handleIncorrectAction} aria-label="Не вспомнил">
+          <Button className="learn__actions-btn" variant="secondary" circle disabled={isLocked} onClick={handleIncorrectAction} aria-label="Did not remember">
             <Icon name="close" />
           </Button>
-          <Button className="learn__actions-btn" variant="secondary" circle disabled={isLocked} onClick={handleCorrectAction} aria-label="Угадал">
+          <Button className="learn__actions-btn" variant="secondary" circle disabled={isLocked} onClick={handleCorrectAction} aria-label="Remembered">
             <Icon name="success" />
           </Button>
         </div>
         <div className="learn__nav">
-          <Button className="learn__nav-btn" variant="secondary" circle onClick={handlePrev} aria-label="Предыдущий">
+          <Button className="learn__nav-btn" variant="secondary" circle onClick={handlePrev} aria-label="Previous card">
             <Icon name="arrow-l" />
           </Button>
-          <Button className="learn__nav-btn" variant="secondary" circle onClick={handleNext} aria-label="Следующий">
+          <Button className="learn__nav-btn" variant="secondary" circle onClick={handleNext} aria-label="Next card">
             <Icon name="arrow-r" />
           </Button>
         </div>
@@ -187,7 +187,7 @@ export function Learn() {
           {safeIndex} / {items.length}
         </ProgressBar>
       )}
-      <Button className="learn__refresh-btn" variant="secondary" circle onClick={refresh} aria-label="Обновить сессию">
+      <Button className="learn__refresh-btn" variant="secondary" circle onClick={refresh} aria-label="Refresh session">
         <Icon name="refresh" />
       </Button>
       {renderContent()}
