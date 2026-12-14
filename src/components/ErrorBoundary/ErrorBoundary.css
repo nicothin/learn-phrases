@@ -1,0 +1,12 @@
+.error-boundary {
+  max-width: 40em;
+  padding: 1em;
+}
+
+.error-boundary__title {
+  margin-top: 0;
+}
+
+.error-boundary__text {
+  margin: 0 0 var(--gap-m);
+}

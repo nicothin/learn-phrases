@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 
 import './App.css';
 
@@ -16,9 +16,11 @@ import { MeaningFormModal } from './components/MeaningFormModal/MeaningFormModal
 import { ExamplePhraseFormModal } from './components/ExamplePhraseFormModal/ExamplePhraseFormModal';
 import { ImportModal } from './components/ImportModal/ImportModal';
 import { Button, NotificationList } from '@shared/components';
+import { ErrorBoundary } from './components/ErrorBoundary/ErrorBoundary';
 
 function App() {
   const { isHydrated, hydrateError, retry } = useHydrate();
+  const { pathname } = useLocation();
 
   useTheme();
   const editableMeaning = useUIStore((s) => s.editableMeaning);
@@ -38,13 +40,15 @@ function App() {
 
       <div className="app__content">
         {isHydrated ? (
-          <Routes>
-            <Route index element={<Learn />} />
-            <Route path="admin" element={<Admin />} />
-            <Route path="about" element={<About />} />
-            <Route path="settings" element={<Settings />} />
-            <Route path="*" element={<PageNotFound />} />
-          </Routes>
+          <ErrorBoundary resetKey={pathname}>
+            <Routes>
+              <Route index element={<Learn />} />
+              <Route path="admin" element={<Admin />} />
+              <Route path="about" element={<About />} />
+              <Route path="settings" element={<Settings />} />
+              <Route path="*" element={<PageNotFound />} />
+            </Routes>
+          </ErrorBoundary>
         ) : hydrateError ? (
           <div className="app__error" role="alert">
             <h1 className="app__error-title">Could not load data</h1>
@@ -60,9 +64,11 @@ function App() {
       </div>
 
       <NotificationList />
-      {editableMeaning && <MeaningFormModal />}
-      {editablePhrase && <ExamplePhraseFormModal />}
-      {importModalOpen && <ImportModal />}
+      <ErrorBoundary resetKey={pathname}>
+        {editableMeaning && <MeaningFormModal />}
+        {editablePhrase && <ExamplePhraseFormModal />}
+        {importModalOpen && <ImportModal />}
+      </ErrorBoundary>
     </div>
   );
 }
