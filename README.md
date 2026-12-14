@@ -2,6 +2,39 @@
 
 Flashcard app for learning foreign words. Stores data in IndexedDB, supports JSON import/export.
 
+Live demo: <https://learn-phrases.netlify.app/>
+
+## How to use
+
+1. Open the demo. There is no account: all data stays in your browser.
+2. Go to **Admin**, press **+** and paste one or more blocks in the format from the [LLM Prompt](#llm-prompt) below. In the phrases mode the same button adds a phrase that does not belong to a meaning yet.
+3. Click a card in Admin to edit or delete it.
+4. Go to **Learn**. The app picks up to 42 meanings whose next show time has come.
+5. Click the card to reveal the translation, then rate yourself with the buttons or the keys: `Enter` means you remembered, `Esc` means you did not, the arrows move between cards.
+6. A correct answer raises the knowledge level (1-8) and moves the next show further away. A wrong answer brings the card back immediately.
+7. Keep a backup. **Admin** exports and imports a JSON file. **Settings** saves the same data to a secret GitHub gist and loads it back; the round gist buttons appear in the Admin header once a token is saved.
+
+## Development
+
+Requires Node 24 (see `.nvmrc`) and npm.
+
+```sh
+npm ci                # install dependencies
+npm start             # dev server
+npm run verify        # typecheck + eslint + stylelint + tests + build, run before a PR
+npm test              # tests only
+npm run test:coverage # tests with the coverage floors from vitest.config.ts
+```
+
+Review rules:
+
+- **Layers**: `pages`, `components`, `hooks` → `services` → `domain`. `shared` is app-agnostic: it may not import `services`, `domain` or UI features. Architecture, diagrams and known deviations: [docs/architecture.md](docs/architecture.md).
+- **Domain stays pure**: no React, no IndexedDB, no network, no `services`. Platform calls such as `Date.now` come in as injectable defaults.
+- **Side effects live in `services`**: storage, files, gist, notifications.
+- **Tests cover risk, not volume**: evaluation bounds, identity, import planning, session selection, repository contract. New logic gets a test, and the coverage floors may not drop.
+- **Commits**: `type: description`, English, imperative mood, for example `fix: handle evaluation failures`.
+- **Version**: bump the patch in `package.json` on a feature branch.
+
 ## LLM Prompt
 
 Send this prompt to Gemini, DeepSeek, Claude, etc. The LLM will return text in the format understood by the app's import modal.
