@@ -1,4 +1,4 @@
-import { MONTHS } from '../constants';
+import { MONTHS } from '../../constants';
 
 export const formatDateTime = (ms: number): string => {
   const d = new Date(ms);

@@ -1,5 +1,5 @@
 import { useCallback, type KeyboardEvent } from 'react';
-import { formatDateTime } from '../../helpers';
+import { formatDateTime } from '@shared/helpers';
 import { MAX_KNOWLEDGE_LEVEL, POS_LABELS } from '../../constants';
 import type { Meaning } from '../../types';
 

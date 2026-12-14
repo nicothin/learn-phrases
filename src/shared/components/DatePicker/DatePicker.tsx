@@ -1,6 +1,6 @@
 import { type KeyboardEvent, type ReactNode, useCallback, useRef } from 'react';
 
-import { formatDateTime, formatDatetimeLocal, parseDatetimeLocal } from '../../../helpers';
+import { formatDateTime, formatDatetimeLocal, parseDatetimeLocal } from '@shared/helpers';
 
 import './DatePicker.css';
 
