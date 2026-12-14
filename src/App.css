@@ -9,6 +9,19 @@
   margin: 0;
 }
 
+.app__error {
+  max-width: 40em;
+  padding: 1em;
+}
+
+.app__error-title {
+  margin-top: 0;
+}
+
+.app__error-text {
+  margin: 0 0 var(--gap-m);
+}
+
 .app__header {
   flex-shrink: 0;
 }

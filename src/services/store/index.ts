@@ -1,8 +1,7 @@
 import { create } from 'zustand';
 import { repository } from '../repository';
 import { getSettings, saveSettings, toUserSettings } from '../db/settingsRepo';
-import { notification } from '../notification';
-import { NOTIFICATION_TYPE } from '../notification/types';
+import { getErrorMessage } from '../../shared/helpers';
 import type { Meaning, ExamplePhrase, UserSettings } from '../../types';
 
 const DEFAULT_SETTINGS: UserSettings = {
@@ -17,6 +16,7 @@ interface StoreState {
   settings: UserSettings;
   isHydrated: boolean;
   isHydrating: boolean;
+  hydrateError: string | null;
   hydrate: () => Promise<void>;
   updateSettings: (settings: Partial<UserSettings>) => Promise<void>;
   getMeaningById: (id: string) => Meaning | undefined;
@@ -29,11 +29,12 @@ const useStore = create<StoreState>()((set, get) => ({
   settings: { ...DEFAULT_SETTINGS },
   isHydrated: false,
   isHydrating: false,
+  hydrateError: null,
 
   hydrate: async () => {
     if (get().isHydrated || get().isHydrating) return;
 
-    set({ isHydrating: true });
+    set({ isHydrating: true, hydrateError: null });
 
     try {
       const [meanings, phrases, settingsRecord] = await Promise.all([
@@ -52,15 +53,13 @@ const useStore = create<StoreState>()((set, get) => ({
         settings,
         isHydrated: true,
         isHydrating: false,
+        hydrateError: null,
       });
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
-      notification.add({
-        text: 'Failed to load data',
-        type: NOTIFICATION_TYPE.ERROR,
-        description: message,
+      set({
+        isHydrating: false,
+        hydrateError: getErrorMessage(error),
       });
-      set({ isHydrating: false });
     }
   },
 
