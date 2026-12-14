@@ -6,14 +6,14 @@ import path from 'path'
 const MANIFEST = {
   name: 'Learn Phrases',
   short_name: 'LP',
-  description: 'Приложение для изучения и повторения фраз',
+  description: 'Flashcards for learning foreign words with spaced repetition',
   start_url: '/?source=pwa',
   scope: '/',
   display: 'standalone' as const,
   orientation: 'portrait-primary' as const,
   background_color: '#f3f3f3',
   theme_color: '#007bff',
-  lang: 'ru',
+  lang: 'en',
   categories: ['education', 'utilities'],
   icons: [
     { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },

@@ -32,6 +32,7 @@ Review rules:
 - **Domain stays pure**: no React, no IndexedDB, no network, no `services`. Platform calls such as `Date.now` come in as injectable defaults.
 - **Side effects live in `services`**: storage, files, gist, notifications.
 - **Tests cover risk, not volume**: evaluation bounds, identity, import planning, session selection, repository contract. New logic gets a test, and the coverage floors may not drop.
+- **Security**: the GitHub token is stored unencrypted in IndexedDB and must stay limited to the gist API. What is stored, what the token can do and which threats are accepted: [docs/security.md](docs/security.md). Security headers and the CSP live in `netlify.toml`; editing an inline script in `index.html` means updating its sha256 there.
 - **Commits**: `type: description`, English, imperative mood, for example `fix: handle evaluation failures`.
 - **Version**: bump the patch in `package.json` on a feature branch.
 
