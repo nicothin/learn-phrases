@@ -4,12 +4,9 @@ import { importBackupFromText } from '../services/backupImport';
 import { getExportJson } from '../services/fileService';
 import { NOTIFICATION_TYPE, notification } from '../services/notification';
 import { useStore } from '../services/store';
+import { getErrorMessage } from '@shared/helpers';
 
 type PendingAction = 'save' | 'load' | null;
-
-const getErrorMessage = (error: unknown): string => (
-  error instanceof Error ? error.message : 'Unknown error'
-);
 
 const notifyError = (text: string, error: unknown): void => {
   notification.add({

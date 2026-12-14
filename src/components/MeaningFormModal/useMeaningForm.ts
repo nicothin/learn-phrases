@@ -4,6 +4,7 @@ import { createMeaning, deleteMeaning, updateMeaning } from '../../services/stor
 import { useStore } from '../../services/store';
 import { useUIStore } from '../../services/store/uiStore';
 import { notification, NOTIFICATION_TYPE } from '../../services/notification';
+import { getErrorMessage } from '@shared/helpers';
 import { DEFAULT_CEFR_LEVEL, DEFAULT_KNOWLEDGE_LEVEL, DEFAULT_POS } from '../../constants';
 import type { Meaning } from '../../types';
 
@@ -116,11 +117,10 @@ export function useMeaningForm(initial: Partial<Meaning>): UseMeaningFormResult 
       });
       useUIStore.getState().setEditableMeaning(null);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
       notification.add({
         text: 'Save error',
         type: NOTIFICATION_TYPE.ERROR,
-        description: message,
+        description: getErrorMessage(error),
       });
     } finally {
       setIsSubmitting(false);
@@ -140,11 +140,10 @@ export function useMeaningForm(initial: Partial<Meaning>): UseMeaningFormResult 
       });
       useUIStore.getState().setEditableMeaning(null);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
       notification.add({
         text: 'Delete error',
         type: NOTIFICATION_TYPE.ERROR,
-        description: message,
+        description: getErrorMessage(error),
       });
     } finally {
       setIsDeleting(false);

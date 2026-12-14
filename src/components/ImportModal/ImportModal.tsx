@@ -9,6 +9,7 @@ import type { ImportError } from '../../domain/import';
 import { parseImportText } from './importParser';
 import type { BlockError } from './importParser';
 import { notification, NOTIFICATION_TYPE } from '../../services/notification';
+import { getErrorMessage } from '@shared/helpers';
 
 import './ImportModal.css';
 
@@ -87,11 +88,10 @@ export function ImportModal() {
       });
       setImportModalOpen(false);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
       notification.add({
         text: 'Save error',
         type: NOTIFICATION_TYPE.ERROR,
-        description: message,
+        description: getErrorMessage(error),
       });
     } finally {
       setIsSubmitting(false);

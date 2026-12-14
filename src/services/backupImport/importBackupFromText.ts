@@ -12,6 +12,7 @@ import { exportBackup } from '../fileService';
 import { validateJson } from '../jsonValidation';
 import { NOTIFICATION_TYPE } from '../notification';
 import type { NotificationPayload } from '../notification';
+import { getErrorMessage } from '../../shared/helpers';
 import { useStore } from '../store';
 import { applyImport } from '../store/commands';
 
@@ -97,7 +98,7 @@ export const importBackupFromText = async (text: string): Promise<NotificationPa
     return [{
       text: 'Backup import failed',
       type: NOTIFICATION_TYPE.ERROR,
-      description: error instanceof Error ? error.message : 'Unknown error',
+      description: getErrorMessage(error),
     }];
   }
 };

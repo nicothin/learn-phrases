@@ -48,21 +48,28 @@ export function Learn() {
   const currentItem = items[safeIndex] ?? null;
   const currentMeaningId = currentItem?.meaning.id;
   const isEvaluated = currentMeaningId ? currentMeaningId in evaluatedMap : false;
-  const { handleCorrect, handleIncorrect } = useLearningActions(currentItem);
+  const { handleCorrect, handleIncorrect, isPending } = useLearningActions(currentItem);
+  const isLocked = isEvaluated || isPending;
 
   const handleCorrectAction = useCallback(async () => {
-    if (!currentMeaningId) return;
-    await handleCorrect();
+    if (!currentMeaningId || isLocked) return;
+
+    const isSaved = await handleCorrect();
+    if (!isSaved) return;
+
     markEvaluated(currentMeaningId, 'correct');
     carouselRef.current?.goToNext();
-  }, [handleCorrect, markEvaluated, currentMeaningId]);
+  }, [handleCorrect, isLocked, markEvaluated, currentMeaningId]);
 
   const handleIncorrectAction = useCallback(async () => {
-    if (!currentMeaningId) return;
-    await handleIncorrect();
+    if (!currentMeaningId || isLocked) return;
+
+    const isSaved = await handleIncorrect();
+    if (!isSaved) return;
+
     markEvaluated(currentMeaningId, 'incorrect');
     carouselRef.current?.goToNext();
-  }, [handleIncorrect, markEvaluated, currentMeaningId]);
+  }, [handleIncorrect, isLocked, markEvaluated, currentMeaningId]);
 
   const handleIndexChange = useCallback((index: number) => {
     setActiveIndex(index);
@@ -76,7 +83,7 @@ export function Learn() {
 
       if (e.key === 'Enter') {
         e.preventDefault();
-        if (!isEvaluated) {
+        if (!isLocked) {
           handleCorrectAction();
         }
         return;
@@ -84,7 +91,7 @@ export function Learn() {
 
       if (e.key === 'Escape') {
         e.preventDefault();
-        if (!isEvaluated) {
+        if (!isLocked) {
           handleIncorrectAction();
         }
         return;
@@ -122,7 +129,7 @@ export function Learn() {
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [handleCorrectAction, handleIncorrectAction, isEvaluated]);
+  }, [handleCorrectAction, handleIncorrectAction, isLocked]);
 
   const renderContent = useCallback(() => {
     if (isLoading) {
@@ -151,10 +158,10 @@ export function Learn() {
           onIndexChange={handleIndexChange}
         />
         <div className="learn__actions">
-          <Button className="learn__actions-btn" variant="secondary" circle disabled={isEvaluated} onClick={handleIncorrectAction} aria-label="Не вспомнил">
+          <Button className="learn__actions-btn" variant="secondary" circle disabled={isLocked} onClick={handleIncorrectAction} aria-label="Не вспомнил">
             <Icon name="close" />
           </Button>
-          <Button className="learn__actions-btn" variant="secondary" circle disabled={isEvaluated} onClick={handleCorrectAction} aria-label="Угадал">
+          <Button className="learn__actions-btn" variant="secondary" circle disabled={isLocked} onClick={handleCorrectAction} aria-label="Угадал">
             <Icon name="success" />
           </Button>
         </div>
@@ -168,7 +175,7 @@ export function Learn() {
         </div>
       </>
     );
-  }, [isLoading, items, sessionId, safeIndex, handlePrev, handleNext, handleIndexChange, handleCorrectAction, handleIncorrectAction, evaluatedMap, isEvaluated]);
+  }, [isLoading, items, sessionId, safeIndex, handlePrev, handleNext, handleIndexChange, handleCorrectAction, handleIncorrectAction, evaluatedMap, isLocked]);
 
   return (
     <div className="learn">

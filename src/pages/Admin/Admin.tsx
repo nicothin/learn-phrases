@@ -10,6 +10,7 @@ import { Button, InputText, Icon, Pagination, Confirm } from '@shared/components
 import { exportBackup } from '../../services/fileService';
 import { importBackupFromText } from '../../services/backupImport';
 import { notification, NOTIFICATION_TYPE } from '../../services/notification';
+import { getErrorMessage } from '@shared/helpers';
 import type { ExamplePhrase } from '../../types';
 
 import './Admin.css';
@@ -59,11 +60,10 @@ export function Admin() {
 
       notifications.forEach((payload) => notification.add(payload));
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
       notification.add({
         text: 'File import error',
         type: NOTIFICATION_TYPE.ERROR,
-        description: message,
+        description: getErrorMessage(error),
       });
     }
 
@@ -95,9 +95,18 @@ export function Admin() {
   };
 
   const handleOrphanDeleteConfirm = async () => {
-    await Promise.all(orphanPhrases.map((p) => deletePhrase(p.id)));
-    setOrphanConfirmOpen(false);
-    setOrphanPhrases([]);
+    try {
+      await Promise.all(orphanPhrases.map((p) => deletePhrase(p.id)));
+    } catch (error) {
+      notification.add({
+        text: 'Delete error',
+        type: NOTIFICATION_TYPE.ERROR,
+        description: getErrorMessage(error),
+      });
+    } finally {
+      setOrphanConfirmOpen(false);
+      setOrphanPhrases([]);
+    }
   };
 
   const filteredMeanings = mode === MODE_MEANINGS
