@@ -21,19 +21,19 @@ Two ExamplePhrases are the same when their normalized `text` matches: trimmed, c
 Canonical base form of a word (nominative case for nouns, infinitive for verbs, etc.). Stored in the `lemma` field.
 
 **Interval**:
-Time period between reviews. Expressed in days. Each knowledge level (1–8) has its own interval.
+Time period between reviews, in days. Levels 1–8 have the intervals 0, 2, 3, 5, 7, 10, 14, 20 (`REPEAT_INTERVALS_DAYS` in `src/constants.ts`). A correct answer raises the level and schedules the next review with the interval of the new level. A wrong answer lowers the level and makes the meaning due immediately.
 
 **Level, knowledgeLvl**:
-A number from 1 to 8 indicating how well the user knows a given word meaning. The higher the level, the less frequent the review.
+A number from 1 to 8 indicating how well the user knows a given word meaning. The higher the level, the less frequent the review. Level 8 means mastered: a meaning at level 8 never enters a session.
 
 **Review**:
-The moment a word meaning is shown to the user. Controlled by the algorithm via the `showAfterTimestamp` field — the meaning is shown only when the current time >= this timestamp.
+The moment a word meaning is shown to the user. A meaning is due when `showAfterTimestamp` is missing, `0`, or `<= now`. A meaning enters a session only when it is due, is below level 8, and has at least one existing example phrase.
 
 **CEFR Level**:
 Language proficiency level per the Common European Framework of Reference: A1, A2, B1, B2, C1, C2. Assigned to each Meaning.
 
 **Session**:
-A set of up to 42 LearningItems (meaning + chosen phrase) assembled by the selection algorithm for one learning cycle. Page refresh = new session.
+A set of up to 42 selected items (meaning + chosen phrase) assembled by the selection algorithm for one learning cycle. A session stores ids only; content is read from the store and resolved at render. The session lives in memory, so a page refresh starts a new one.
 
 **Gist backup**:
 A full copy of all Meanings and Phrases stored as `learn-phrases.json` in a GitHub gist. Settings, the token and the gist id are never part of the backup. Loading a gist backup merges it into the local data through the same import path as a JSON file.
@@ -66,9 +66,14 @@ IndexedDB (IDB) is the single source of truth. Versioned. On app startup, the DB
 **Zustand store** (`useStore`) — in-memory cache, hydrated from IDB on startup (`useHydrate`). Stores:
 - `meanings`, `phrases` — `Record<string, T>`, O(1) access by id
 - `settings` — `UserSettings` object (defaults applied on first launch)
+- `isHydrated`, `isHydrating`, `hydrateError` — hydration state; a failed hydrate shows an error screen with a retry button
 - `updateSettings(partial)` — writes to IDB and synchronously updates the store
 - `getMeaningById(id)` / `getPhraseById(id)` — selectors for entity access
 
-Mutations for meanings/phrases: `saveMeaning` / `deleteMeaning` / `savePhrase` / `deletePhrase` write to IDB and synchronously update the store.
+Mutations for meanings and phrases live in `src/services/store/commands.ts`: `createMeaning`, `updateMeaning`, `deleteMeaning`, `createPhrase`, `updatePhrase`, `deletePhrase`. Each one writes through the repository, then updates the store.
 
-**Repositories** (`src/services/db/*Repo.ts`) — abstraction layer over IDB. Each repository handles one table: `meaningRepo`, `phraseRepo`, `settingsRepo`. The store uses repositories instead of accessing `connection` directly.
+**UI store** (`useUIStore`) — modal and editing state: `editableMeaning`, `editablePhrase`, `importModalOpen`. Not persisted.
+
+**Repository** (`src/services/repository`) — the `EntityRepository` port that the store uses for every read and write. Two adapters implement it: `indexedDb` for the app and `inMemory` for tests. The adapter is chosen in `src/services/repository/index.ts`, and nothing else imports a concrete adapter.
+
+Settings are the exception: they are read and written by `src/services/db/settingsRepo.ts`, which the store calls directly. This bypasses the port and is listed as a known deviation in `docs/architecture.md`.
