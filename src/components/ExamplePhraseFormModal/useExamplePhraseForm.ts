@@ -4,6 +4,7 @@ import { createPhrase, deletePhrase, updatePhrase } from '../../services/store/c
 import { useStore } from '../../services/store';
 import { useUIStore } from '../../services/store/uiStore';
 import { notification, NOTIFICATION_TYPE } from '../../services/notification';
+import { getErrorMessage } from '@shared/helpers';
 import type { ExamplePhrase } from '../../types';
 
 interface FormErrors {
@@ -100,11 +101,10 @@ export function useExamplePhraseForm(initial: Partial<ExamplePhrase>): UseExampl
       });
       useUIStore.getState().setEditablePhrase(null);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
       notification.add({
         text: 'Save error',
         type: NOTIFICATION_TYPE.ERROR,
-        description: message,
+        description: getErrorMessage(error),
       });
     } finally {
       setIsSubmitting(false);
@@ -124,11 +124,10 @@ export function useExamplePhraseForm(initial: Partial<ExamplePhrase>): UseExampl
       });
       useUIStore.getState().setEditablePhrase(null);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
       notification.add({
         text: 'Delete error',
         type: NOTIFICATION_TYPE.ERROR,
-        description: message,
+        description: getErrorMessage(error),
       });
     } finally {
       setIsDeleting(false);

@@ -5,14 +5,11 @@ import { LayoutText } from '@shared/layouts/LayoutText/LayoutText';
 import { useStore } from '../../services/store';
 import { normalizeGistId } from '../../services/gist/normalizeGistId';
 import { NOTIFICATION_TYPE, notification } from '../../services/notification';
+import { getErrorMessage } from '@shared/helpers';
 
 import './Settings.css';
 
 const GITHUB_TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=gist&description=Learn%20Phrases';
-
-const getErrorMessage = (error: unknown): string => (
-  error instanceof Error ? error.message : 'Unknown error'
-);
 
 export function Settings() {
   const settings = useStore((s) => s.settings);
