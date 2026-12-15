@@ -1,4 +1,4 @@
-import type { ImportPlan, ImportResult } from '../../domain/import';
+import type { ImportPlan, ImportResult } from '../../domain/types';
 import type { ExamplePhrase, Meaning, MeaningPatch, PhrasePatch } from '../../types';
 import { repository } from '../repository';
 import type { MeaningDraft, PhraseDraft } from '../repository';

@@ -1,33 +1,11 @@
-import { type ChangeEvent, type ReactNode, useCallback, useEffect } from 'react';
+import { type ChangeEvent, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 
 import './MultiSelect.css';
 
 import { Tag } from '../Tag/Tag';
-import { useMultiSelect, type MultiSelectOption } from './useMultiSelect';
-
-export type { MultiSelectOption };
-
-export type MultiSelectProps = {
-  name: string;
-  label?: string;
-  description?: string | ReactNode;
-  options: MultiSelectOption[];
-  value: string[];
-  onChange: (value: string[]) => void;
-  placeholder?: string;
-  className?: string;
-  disabled?: boolean;
-  errorMessage?: string | ReactNode;
-  portalTarget?: HTMLElement | null;
-  initialInputValue?: string;
-  searchThreshold?: number;
-  debounceMs?: number;
-  fallbackOptions?: MultiSelectOption[];
-  searchHint?: string;
-  onTagClick?: (value: string) => void;
-  autoComplete?: string;
-};
+import { useMultiSelect } from './useMultiSelect';
+import type { MultiSelectProps } from './types';
 
 export function MultiSelect({
   name,

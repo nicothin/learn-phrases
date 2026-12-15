@@ -1,16 +1,8 @@
-import { type ChangeEvent, type ReactNode, useState } from 'react';
+import { type ChangeEvent, useState } from 'react';
+
+import type { InputCheckboxProps } from './types';
 
 import './InputCheckbox.css';
-
-type InputCheckboxProps = {
-  name: string;
-  description?: string | ReactNode;
-  checked?: boolean;
-  defaultChecked?: boolean;
-  className?: string;
-  onChange?: (value: boolean) => void;
-  children?: ReactNode;
-};
 
 export const InputCheckbox = ({
   name,

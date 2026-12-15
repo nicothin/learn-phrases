@@ -1,17 +1,6 @@
 import { GIST_URL_PREFIX } from './constants';
 import { mapGistError } from './mapGistError';
-import type { GistApi } from './types';
-
-export type SaveBackupArgs = {
-  api: GistApi;
-  content: string;
-  gistId?: string;
-};
-
-export type SavedGist = {
-  gistId: string;
-  htmlUrl: string;
-};
+import type { SaveBackupArgs, SavedGist } from './types';
 
 export const saveBackupToGist = async ({
   api,

@@ -1,13 +1,8 @@
 import { useCallback, type KeyboardEvent } from 'react';
 import { MarkdownRenderer } from '@shared/components';
-import type { ExamplePhrase } from '../../types';
+import type { ExamplePhraseCardProps } from './types';
 
 import './ExamplePhraseCard.css';
-
-type ExamplePhraseCardProps = {
-  phrase: ExamplePhrase;
-  onClick?: () => void;
-};
 
 export function ExamplePhraseCard({ phrase, onClick }: ExamplePhraseCardProps) {
   const handleKeyDown = useCallback(

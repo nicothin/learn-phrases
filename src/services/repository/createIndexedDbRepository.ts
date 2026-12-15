@@ -1,6 +1,7 @@
-import { DomainError, ERROR_CODE } from '../../domain/errors';
+import { ERROR_CODE } from '../../domain/constants';
+import { DomainError } from '../../domain/errors';
 import { computeEvaluation } from '../../domain/evaluation';
-import type { ImportPlan, ImportResult } from '../../domain/import';
+import type { ImportPlan, ImportResult } from '../../domain/types';
 import type { ExamplePhrase, Meaning, MeaningPatch, PhrasePatch } from '../../types';
 import { getAll, runTx, requestToPromise } from '../db/connection';
 import type { EntityRepository, MeaningDraft, PhraseDraft } from './types';

@@ -1,13 +1,7 @@
-import { GIST_FILE_NAME } from './constants';
-import { GIST_ERROR_CODE, GistError, isGistError } from './errors';
+import { GIST_ERROR_CODE, GIST_FILE_NAME } from './constants';
+import { GistError, isGistError } from './errors';
 import { mapGistError } from './mapGistError';
-import type { GistApi } from './types';
-
-export type ReadBackupArgs = {
-  api: GistApi;
-  gistId: string;
-  fetchRaw?: (url: string) => Promise<string>;
-};
+import type { ReadBackupArgs } from './types';
 
 const fetchRawFile = async (url: string): Promise<string> => {
   try {

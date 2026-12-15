@@ -1,22 +1,9 @@
-import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 
 import './DropButton.css';
 
-import { Button, type ButtonProps } from '../Button/Button';
-
-
-type DropButtonProps = {
-  buttonContent: ReactNode;
-  direction?: 'right-top' | 'left-top';
-  className?: string;
-  buttonClassName?: string;
-  buttonVariant?: ButtonProps['variant'];
-  buttonCircle?: boolean;
-  closeOnMouseLeaveDrop?: boolean;
-  closeOnClickOutside?: boolean;
-  title?: string;
-  children?: ReactNode;
-};
+import { Button } from '../Button/Button';
+import type { DropButtonProps } from './types';
 
 export function DropButton(props: DropButtonProps) {
   const {

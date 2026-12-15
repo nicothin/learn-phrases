@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { ProgressBar, type ProgressBarProps } from '../ProgressBar';
+import { ProgressBar } from '../ProgressBar';
+import type { ProgressBarProps } from '../types';
 
 function setup(props?: Partial<ProgressBarProps>) {
   return { ...render(<ProgressBar percentage={50} {...props} />) };

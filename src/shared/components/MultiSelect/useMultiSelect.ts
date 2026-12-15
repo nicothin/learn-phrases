@@ -1,23 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useDropdownPosition } from './useDropdownPosition';
-
-export type MultiSelectOption = {
-  value: string;
-  label: string;
-  description?: string;
-};
-
-export type UseMultiSelectProps = {
-  options: MultiSelectOption[];
-  value: string[];
-  onChange: (value: string[]) => void;
-  disabled?: boolean;
-  initialInputValue?: string;
-  searchThreshold?: number;
-  debounceMs?: number;
-  fallbackOptions?: MultiSelectOption[];
-};
+import type { UseMultiSelectProps } from './types';
 
 export function useMultiSelect({
   options,

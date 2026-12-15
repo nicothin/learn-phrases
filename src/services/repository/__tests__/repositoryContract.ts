@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 
-import { ERROR_CODE } from '../../../domain/errors';
+import { ERROR_CODE } from '../../../domain/constants';
 import { computeEvaluation } from '../../../domain/evaluation';
-import { IMPORT_ERROR_CODE, planImport } from '../../../domain/import';
-import type { ParsedMeaning } from '../../../domain/import';
+import { IMPORT_ERROR_CODE } from '../../../domain/constants';
+import { planImport } from '../../../domain/import';
+import type { ParsedMeaning } from '../../../domain/types';
 import { makeImportPlan, makeMeaning, makePhrase } from '../../../test/factories';
 import type { EntityRepository } from '../types';
 

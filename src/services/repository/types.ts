@@ -1,5 +1,10 @@
 import type { ExamplePhrase, Meaning, MeaningPatch, PhrasePatch } from '../../types';
-import type { ImportPlan, ImportResult } from '../../domain/import';
+import type { ImportPlan, ImportResult } from '../../domain/types';
+
+export type RepositorySeed = {
+  meanings?: Meaning[];
+  phrases?: ExamplePhrase[];
+};
 
 export type MeaningDraft = Omit<Meaning, 'id'>;
 export type PhraseDraft = Omit<ExamplePhrase, 'id'>;

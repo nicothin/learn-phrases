@@ -1,20 +1,8 @@
-import type { ReactNode } from 'react';
-
 import { Modal } from '../Modal/Modal';
 import { Button } from '../Button/Button';
+import type { ConfirmProps } from './types';
 
 import './Confirm.css';
-
-export type ConfirmProps = {
-  isOpen: boolean;
-  title: string;
-  message?: ReactNode;
-  confirmText?: string;
-  cancelText?: string;
-  variant?: 'danger' | 'default';
-  onConfirm: () => void;
-  onCancel: () => void;
-};
 
 export function Confirm({
   isOpen,

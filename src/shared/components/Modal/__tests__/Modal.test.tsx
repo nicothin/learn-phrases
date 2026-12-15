@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Modal, type ModalProps } from '../Modal';
+import { Modal } from '../Modal';
+import type { ModalProps } from '../types';
 
 function setup(props?: Partial<ModalProps>) {
   return { user: userEvent.setup(), ...render(<Modal isOpen {...props}>content</Modal>) };

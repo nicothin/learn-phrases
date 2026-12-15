@@ -1,10 +1,7 @@
 import { Button, Icon } from '@shared/components';
 import { useGistSync } from '../../hooks/useGistSync';
 import { useStore } from '../../services/store';
-
-type GistSyncButtonsProps = {
-  className?: string;
-};
+import type { GistSyncButtonsProps } from './types';
 
 export const GistSyncButtons = ({ className }: GistSyncButtonsProps) => {
   const githubToken = useStore((state) => state.settings.githubToken);

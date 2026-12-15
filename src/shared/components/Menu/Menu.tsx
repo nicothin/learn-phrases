@@ -1,11 +1,6 @@
-import type { ReactNode } from 'react';
+import type { MenuProps } from './types';
 
 import './Menu.css';
-
-type MenuProps = {
-  items: ReactNode[];
-  className?: string;
-};
 
 export function Menu({ items, className }: MenuProps) {
   return (

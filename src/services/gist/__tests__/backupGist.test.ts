@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 
-import { GIST_ERROR_CODE } from '../errors';
+import { GIST_ERROR_CODE } from '../constants';
 import { readBackupFromGist } from '../readBackupFromGist';
 import { saveBackupToGist } from '../saveBackupToGist';
 import type { GistApi, GistSnapshot } from '../types';

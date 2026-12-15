@@ -7,28 +7,9 @@ import {
   type Ref,
 } from 'react';
 
+import type { CarouselSliderHandle, CarouselSliderProps } from './types';
+
 import './CarouselSlider.css';
-
-export type CarouselSliderProps<T> = {
-  items: T[];
-  renderItem: (item: T) => ReactNode;
-  className?: string;
-  onGoToNext?: (current: T, next: T | null) => void;
-  onGoToPrev?: (current: T, prev: T | null) => void;
-  onIndexChange?: (index: number) => void;
-  activeIndex?: number;
-  loop?: boolean;
-};
-
-export type CarouselSliderHandle<T = unknown> = {
-  goToNext: () => T | undefined;
-  goToPrev: () => T | undefined;
-  goToIndex: (index: number) => T | undefined;
-  readonly activeIndex: number;
-  readonly canGoNext: boolean;
-  readonly canGoPrev: boolean;
-  readonly currentItem: T;
-};
 
 const clampIndex = (index: number, length: number): number => (
   Math.min(Math.max(index, 0), Math.max(0, length - 1))

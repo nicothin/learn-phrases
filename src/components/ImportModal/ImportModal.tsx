@@ -4,10 +4,11 @@ import type { InputTextHandle } from '@shared/components';
 import { useUIStore } from '../../services/store/useUIStore';
 import { useStore } from '../../services/store';
 import { applyImport } from '../../services/store/commands';
-import { IMPORT_ERROR_CODE, formatImportSummary, makeImportError, planImport } from '../../domain/import';
-import type { ImportError } from '../../domain/import';
+import { IMPORT_ERROR_CODE } from '../../domain/constants';
+import { formatImportSummary, makeImportError, planImport } from '../../domain/import';
+import type { ImportError } from '../../domain/types';
 import { parseImportText } from './importParser';
-import type { BlockError } from './importParser';
+import type { BlockError } from './types';
 import { notification, NOTIFICATION_TYPE } from '../../services/notification';
 import { getErrorMessage } from '@shared/helpers';
 

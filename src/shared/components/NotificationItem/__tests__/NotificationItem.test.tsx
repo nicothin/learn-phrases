@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NotificationItem } from '../NotificationItem';
 import { notificationStore } from '../../../../services/notification/notificationStore';
-import { NOTIFICATION_TYPE } from '../../../../services/notification/types';
+import { NOTIFICATION_TYPE } from '../../../../services/notification/constants';
 
 const baseProps = { id: 1, text: 'Hello' };
 

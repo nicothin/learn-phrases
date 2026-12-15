@@ -1,16 +1,7 @@
 import { CEFR_VALUES, POS_VALUES, type CefrLevel, type PartOfSpeech } from '../../constants';
-import type { ParsedExample, ParsedMeaning } from '../../domain/import';
+import type { ParsedExample, ParsedMeaning } from '../../domain/types';
 
-export type BlockError = {
-  blockIndex: number;
-  rawText: string;
-  error: string;
-};
-
-export type ImportParseResult = {
-  meanings: ParsedMeaning[];
-  errors: BlockError[];
-};
+import type { BlockError, ImportParseResult } from './types';
 
 const DESC_MARKER = '=';
 const DESC_PLACEHOLDER_PREFIX = '\x00DESC_';

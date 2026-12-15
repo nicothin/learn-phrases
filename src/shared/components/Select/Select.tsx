@@ -1,22 +1,8 @@
-import { type ChangeEvent, type ReactNode, useState } from 'react';
+import { type ChangeEvent, useState } from 'react';
+
+import type { SelectOption, SelectProps } from './types';
 
 import './Select.css';
-
-export type SelectOption = {
-  value: string;
-  label: string | ReactNode;
-};
-
-type SelectFormProps = {
-  name: string;
-  label?: string;
-  description?: string | ReactNode;
-  options: SelectOption[];
-  initialValue?: SelectOption['value'];
-  className?: string;
-  onChange?: (value: SelectOption['value']) => void;
-  children?: ReactNode;
-};
 
 export const Select = ({
   name,
@@ -26,7 +12,7 @@ export const Select = ({
   initialValue = '',
   className,
   onChange,
-}: SelectFormProps) => {
+}: SelectProps) => {
   const [value, setValue] = useState<SelectOption['value']>(initialValue);
 
   if (options.length === 0) return null;

@@ -1,9 +1,6 @@
 import type { ReactNode } from 'react';
 
-export const NOTIFICATION_TYPE = {
-  SUCCESS: 'SUCCESS',
-  ERROR: 'ERROR',
-} as const;
+import { NOTIFICATION_TYPE } from './constants';
 
 export type NOTIFICATION_TYPE = (typeof NOTIFICATION_TYPE)[keyof typeof NOTIFICATION_TYPE];
 
@@ -17,3 +14,5 @@ export type NotificationPayload = {
 export type NotificationItem = NotificationPayload & {
   id: number;
 };
+
+export type Listener = () => void;

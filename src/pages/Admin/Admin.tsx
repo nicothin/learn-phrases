@@ -12,17 +12,15 @@ import { importBackupFromText } from '../../services/backupImport';
 import { notification, NOTIFICATION_TYPE } from '../../services/notification';
 import { getErrorMessage } from '@shared/helpers';
 import type { ExamplePhrase } from '../../types';
+import { MODE_MEANINGS, MODE_PHRASES } from './constants';
+import type { Mode } from './types';
 
 import './Admin.css';
 
-const MODE_MEANINGS = 'meanings';
-const MODE_PHRASES = 'phrases';
 const PAGE_SIZE = 49;
 
 const GRID_TEMPLATE_MEANINGS = 'repeat(auto-fill, minmax(240px, 1fr))';
 const GRID_TEMPLATE_PHRASES = 'repeat(auto-fill, minmax(360px, 1fr))';
-
-type Mode = typeof MODE_MEANINGS | typeof MODE_PHRASES;
 
 export function Admin() {
   const meanings = useStore((s) => s.meanings);

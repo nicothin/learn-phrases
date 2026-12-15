@@ -1,14 +1,5 @@
 import { create } from 'zustand';
-import type { Meaning, ExamplePhrase } from '../../types';
-
-type UIState = {
-  editableMeaning: Partial<Meaning> | null;
-  setEditableMeaning: (meaning: Partial<Meaning> | null) => void;
-  editablePhrase: Partial<ExamplePhrase> | null;
-  setEditablePhrase: (phrase: Partial<ExamplePhrase> | null) => void;
-  importModalOpen: boolean;
-  setImportModalOpen: (open: boolean) => void;
-};
+import type { UIState } from './types';
 
 export const useUIStore = create<UIState>((set) => ({
   editableMeaning: null,

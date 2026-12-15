@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Button, type ButtonProps } from '../Button';
+import { Button } from '../Button';
+import type { ButtonProps } from '../types';
 
 function setup(props?: Partial<ButtonProps>) {
   return { user: userEvent.setup(), ...render(<Button {...props}>Click</Button>) };

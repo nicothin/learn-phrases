@@ -1,10 +1,8 @@
 import { Octokit } from '@octokit/core';
 
-import { GIST_DESCRIPTION, GIST_FILE_NAME } from './constants';
-import { GIST_ERROR_CODE, GistError } from './errors';
-import type { GistApi, GistFile, GistSnapshot } from './types';
-
-type UnknownRecord = Record<string, unknown>;
+import { GIST_DESCRIPTION, GIST_ERROR_CODE, GIST_FILE_NAME } from './constants';
+import { GistError } from './errors';
+import type { GistApi, GistFile, GistSnapshot, UnknownRecord } from './types';
 
 const isObject = (value: unknown): value is UnknownRecord => (
   value !== null && typeof value === 'object' && !Array.isArray(value)

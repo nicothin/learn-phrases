@@ -1,20 +1,9 @@
 import { create } from 'zustand';
 import { SESSION_SIZE } from '../../constants';
 import { buildSession, indexPhrases, reconcileSession, shuffleItems } from '../../domain/session';
-import type { ExamplePhrase, Meaning, SelectedItem, Session } from '../../types';
+import type { ExamplePhrase, Meaning, SelectedItem } from '../../types';
 import { useStore } from './index';
-
-type Evaluation = 'correct' | 'incorrect';
-
-type SessionState = {
-  session: Session | null;
-  evaluatedMap: Record<string, Evaluation>;
-
-  generate: () => Promise<void>;
-  refresh: () => Promise<void>;
-  markEvaluated: (meaningId: string, result: Evaluation) => void;
-  clear: () => void;
-};
+import type { SessionState } from './types';
 
 const isSameSelection = (left: SelectedItem[], right: SelectedItem[]): boolean => (
   left.length === right.length

@@ -7,28 +7,13 @@ import { notification, NOTIFICATION_TYPE } from '../../services/notification';
 import { getErrorMessage } from '@shared/helpers';
 import { DEFAULT_CEFR_LEVEL, DEFAULT_KNOWLEDGE_LEVEL, DEFAULT_POS } from '../../constants';
 import type { Meaning } from '../../types';
+import type { FormErrors, UseMeaningFormResult } from './types';
 
 const DEFAULTS: Partial<Meaning> = {
   pos: DEFAULT_POS,
   cefrLevel: DEFAULT_CEFR_LEVEL,
   knowledgeLvl: DEFAULT_KNOWLEDGE_LEVEL,
   exampleIds: [],
-};
-
-type FormErrors = {
-  lemma?: string;
-  translation?: string;
-};
-
-type UseMeaningFormResult = {
-  formData: Partial<Meaning>;
-  errors: FormErrors;
-  isSubmitting: boolean;
-  isDeleting: boolean;
-  isValid: boolean;
-  handleFieldChange: <K extends keyof Meaning>(field: K, value: Meaning[K]) => void;
-  handleSave: () => Promise<void>;
-  handleDelete: () => Promise<void>;
 };
 
 export function useMeaningForm(initial: Partial<Meaning>): UseMeaningFormResult {

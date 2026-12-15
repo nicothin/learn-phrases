@@ -1,7 +1,8 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { CarouselSlider, type CarouselSliderProps, type CarouselSliderHandle } from '../CarouselSlider';
+import { CarouselSlider } from '../CarouselSlider';
+import type { CarouselSliderHandle, CarouselSliderProps } from '../types';
 
 const ITEMS = Array.from({ length: 5 }, (_, i) => ({ id: i, label: String(i) }));
 

@@ -1,19 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react';
-import type { ReactNode } from 'react';
 
 import './NotificationItem.css';
 
 import { Icon } from '../Icon/Icon';
-import { NOTIFICATION_TYPE } from '../../../services/notification/types';
+import { NOTIFICATION_TYPE } from '../../../services/notification/constants';
 import { notificationStore } from '../../../services/notification/notificationStore';
-
-type NotificationItemProps = {
-  id: number;
-  text: string;
-  description?: string | ReactNode;
-  type?: string;
-  duration?: number;
-};
+import type { NotificationItemProps } from './types';
 
 export function NotificationItem({ id, text, description, type, duration }: NotificationItemProps) {
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
