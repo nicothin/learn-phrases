@@ -2,11 +2,11 @@ import type { ReactNode } from 'react';
 
 import './ProgressBar.css';
 
-export interface ProgressBarProps {
+export type ProgressBarProps = {
   percentage: number;
   className?: string;
   children?: ReactNode;
-}
+};
 
 export function ProgressBar({ percentage, children, className = '' }: ProgressBarProps) {
   const safePercentage = Math.min(Math.max(percentage, 0), 100);

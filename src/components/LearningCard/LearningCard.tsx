@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Icon, MarkdownRenderer, Rating, Tag } from '@shared/components';
-import { useUIStore } from '../../services/store/uiStore';
+import { useUIStore } from '../../services/store/useUIStore';
 import { MAX_KNOWLEDGE_LEVEL, POS_LABELS } from '../../constants';
 import type { LearningItem } from '../../types';
 
@@ -8,11 +8,11 @@ import './LearningCard.css';
 
 export type LearningCardMode = 'direct' | 'reverse' | 'mixed';
 
-interface LearningCardProps {
+type LearningCardProps = {
   item: LearningItem;
   mode?: LearningCardMode;
   evaluation?: 'correct' | 'incorrect' | null;
-}
+};
 
 export function LearningCard({ item, mode = 'direct', evaluation }: LearningCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);

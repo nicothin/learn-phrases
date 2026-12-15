@@ -7,13 +7,13 @@ export const NOTIFICATION_TYPE = {
 
 export type NOTIFICATION_TYPE = (typeof NOTIFICATION_TYPE)[keyof typeof NOTIFICATION_TYPE];
 
-export interface NotificationPayload {
+export type NotificationPayload = {
   text: string;
   type?: NOTIFICATION_TYPE;
   description?: string | ReactNode;
   duration?: number;
-}
+};
 
-export interface NotificationItem extends NotificationPayload {
+export type NotificationItem = NotificationPayload & {
   id: number;
-}
+};

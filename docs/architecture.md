@@ -61,12 +61,11 @@ A short test: if a file needs React state, browser storage, network or a toast, 
 
 ## Known deviations
 
-The rules above describe the target state. Four places in the code do not follow them yet. They are listed here so they do not look accidental.
+The rules above describe the target state. Three places in the code do not follow them yet. They are listed here so they do not look accidental.
 
 - `shared/components/NotificationItem` and `NotificationList` import `services/notification`. The list knows about the service, so its place is `src/components`; the item should receive data through props. While both live in `shared`, any consumer of the `@shared/components` barrel loads the notification store in dev and in tests.
-- `shared/components/DatePicker` imports `../../../helpers`, the root directory, instead of `@shared`. The reason is two helper directories: date formatting in `src/helpers`, error messages and `isStringArray` in `src/shared/helpers`. The two directories should become one.
 - `services/store/index.ts` reads settings from `services/db/settingsRepo`, outside the port. Meanings and phrases go through `EntityRepository`, settings do not. The store therefore knows about the adapter, and a store test needs two mocks instead of one. Settings should become part of the port.
-- `services/store/sessionStore.ts` subscribes to `useStore` at module level. Importing the file turns the subscription on, there is no way to unsubscribe, and in dev HMR adds a second subscription. It needs an explicit setup call that returns `unsubscribe`, started from app bootstrap.
+- `services/store/useSessionStore.ts` subscribes to `useStore` at module level. Importing the file turns the subscription on, there is no way to unsubscribe, and in dev HMR adds a second subscription. It needs an explicit setup call that returns `unsubscribe`, started from app bootstrap.
 
 Imports are not checked automatically yet: the rules live on review only. The next step is `dependency-cruiser` in CI, with rules for upward imports, cycles and `services/db` imported by the store.
 
@@ -81,6 +80,27 @@ Imports are not checked automatically yet: the rules live on review only. The ne
 | whole app | manual for now: import, session, evaluation, reload, backup |
 
 Coverage floors live in `vitest.config.ts` and run in CI as the `Test with coverage` step. They are floors, not targets: they catch a step backwards, they do not ask for tests for the sake of a percentage.
+
+## Resources next to their module
+
+A component, page, service or hook keeps what only it needs in its own directory:
+
+```
+src/shared/components/Tag/
+  Tag.tsx        the component, named after the exported entity
+  Tag.css        styles
+  types.ts       TagProps and other named types
+  constants.ts   values shared inside the module or configurable limits
+  helpers/       one function per file, imported through index.ts
+    index.ts
+    someHelper.ts
+```
+
+No `types/` or `constants/` subdirectories: those are files. `helpers/` is the one folder, and it always has an `index.ts` barrel.
+
+Rules and exceptions are in `AGENTS.md`, section "File and Resource Placement". The short version: file name matches the single export, `type` over `interface`, named props, `constants.ts` never imports `types.ts`, and global vocabulary stays in `src/types.ts` and `src/constants.ts`.
+
+Migration status: the rules apply to new code today. The older modules still keep some props types and private constants inside component files; they move module by module, in separate PRs, without changing behaviour.
 
 ## Code conventions
 

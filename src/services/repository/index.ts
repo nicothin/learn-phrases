@@ -1,6 +1,6 @@
-import { createIndexedDbRepository } from './indexedDb';
+import { createIndexedDbRepository } from './createIndexedDbRepository';
 
 export const repository = createIndexedDbRepository();
 
-export { createInMemoryRepository } from './inMemory';
+export { createInMemoryRepository } from './createInMemoryRepository';
 export type { EntityRepository, MeaningDraft, PhraseDraft } from './types';

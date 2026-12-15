@@ -9,7 +9,7 @@ import {
 
 import './CarouselSlider.css';
 
-export interface CarouselSliderProps<T> {
+export type CarouselSliderProps<T> = {
   items: T[];
   renderItem: (item: T) => ReactNode;
   className?: string;
@@ -18,9 +18,9 @@ export interface CarouselSliderProps<T> {
   onIndexChange?: (index: number) => void;
   activeIndex?: number;
   loop?: boolean;
-}
+};
 
-export interface CarouselSliderHandle<T = unknown> {
+export type CarouselSliderHandle<T = unknown> = {
   goToNext: () => T | undefined;
   goToPrev: () => T | undefined;
   goToIndex: (index: number) => T | undefined;
@@ -28,7 +28,7 @@ export interface CarouselSliderHandle<T = unknown> {
   readonly canGoNext: boolean;
   readonly canGoPrev: boolean;
   readonly currentItem: T;
-}
+};
 
 const clampIndex = (index: number, length: number): number => (
   Math.min(Math.max(index, 0), Math.max(0, length - 1))

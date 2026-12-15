@@ -2,17 +2,17 @@ import { useState, useCallback } from 'react';
 import { findPhraseIdentityConflict } from '../../domain/identity';
 import { createPhrase, deletePhrase, updatePhrase } from '../../services/store/commands';
 import { useStore } from '../../services/store';
-import { useUIStore } from '../../services/store/uiStore';
+import { useUIStore } from '../../services/store/useUIStore';
 import { notification, NOTIFICATION_TYPE } from '../../services/notification';
 import { getErrorMessage } from '@shared/helpers';
 import type { ExamplePhrase } from '../../types';
 
-interface FormErrors {
+type FormErrors = {
   text?: string;
   translation?: string;
-}
+};
 
-interface UseExamplePhraseFormResult {
+type UseExamplePhraseFormResult = {
   formData: Partial<ExamplePhrase>;
   errors: FormErrors;
   isSubmitting: boolean;
@@ -21,7 +21,7 @@ interface UseExamplePhraseFormResult {
   handleFieldChange: <K extends keyof ExamplePhrase>(field: K, value: ExamplePhrase[K]) => void;
   handleSave: () => Promise<void>;
   handleDelete: () => Promise<void>;
-}
+};
 
 export function useExamplePhraseForm(initial: Partial<ExamplePhrase>): UseExamplePhraseFormResult {
   const [formData, setFormData] = useState<Partial<ExamplePhrase>>(() => initial);

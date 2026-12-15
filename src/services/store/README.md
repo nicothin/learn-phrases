@@ -90,7 +90,7 @@ function App() {
 The session stores only `{ meaningId, phraseId }` selections (`Session`). Content is resolved from `useStore` in `useLearningSession`.
 
 ```ts
-import { useSessionStore } from '../../services/store/sessionStore';
+import { useSessionStore } from '../../services/store/useSessionStore';
 ```
 
 | Method | Description |

@@ -4,14 +4,14 @@ import './Tag.css';
 
 import { Icon } from '../Icon/Icon';
 
-export interface TagProps {
+export type TagProps = {
   children: ReactNode;
   onClick?: () => void;
   onClose?: () => void;
   disabled?: boolean;
   className?: string;
   [x: string]: unknown;
-}
+};
 
 export function Tag({ children, onClick, onClose, disabled, className, ...rest }: TagProps) {
   const classes = [

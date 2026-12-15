@@ -6,7 +6,7 @@ import { useStore } from './index';
 
 type Evaluation = 'correct' | 'incorrect';
 
-interface SessionState {
+type SessionState = {
   session: Session | null;
   evaluatedMap: Record<string, Evaluation>;
 
@@ -14,7 +14,7 @@ interface SessionState {
   refresh: () => Promise<void>;
   markEvaluated: (meaningId: string, result: Evaluation) => void;
   clear: () => void;
-}
+};
 
 const isSameSelection = (left: SelectedItem[], right: SelectedItem[]): boolean => (
   left.length === right.length

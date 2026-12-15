@@ -7,7 +7,7 @@ import {
   Confirm,
   type InputTextHandle,
 } from '@shared/components';
-import { useUIStore } from '../../services/store/uiStore';
+import { useUIStore } from '../../services/store/useUIStore';
 import { useExamplePhraseForm } from './useExamplePhraseForm';
 
 import './ExamplePhraseFormModal.css';

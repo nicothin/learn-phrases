@@ -5,7 +5,7 @@ import './DropButton.css';
 import { Button, type ButtonProps } from '../Button/Button';
 
 
-interface DropButtonProps {
+type DropButtonProps = {
   buttonContent: ReactNode;
   direction?: 'right-top' | 'left-top';
   className?: string;
@@ -16,7 +16,7 @@ interface DropButtonProps {
   closeOnClickOutside?: boolean;
   title?: string;
   children?: ReactNode;
-}
+};
 
 export function DropButton(props: DropButtonProps) {
   const {

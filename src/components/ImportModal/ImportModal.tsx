@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { Modal, Button, InputText } from '@shared/components';
 import type { InputTextHandle } from '@shared/components';
-import { useUIStore } from '../../services/store/uiStore';
+import { useUIStore } from '../../services/store/useUIStore';
 import { useStore } from '../../services/store';
 import { applyImport } from '../../services/store/commands';
 import { IMPORT_ERROR_CODE, formatImportSummary, makeImportError, planImport } from '../../domain/import';

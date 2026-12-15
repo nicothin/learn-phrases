@@ -1,4 +1,4 @@
-import { notificationStore } from './store';
+import { notificationStore } from './notificationStore';
 import type { NotificationPayload } from './types';
 
 export type { NotificationPayload };

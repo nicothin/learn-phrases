@@ -7,7 +7,7 @@ import {
   selectPhrase,
   shuffleItems,
 } from '../session';
-import { createInMemoryRepository } from '../../services/repository/inMemory';
+import { createInMemoryRepository } from '../../services/repository/createInMemoryRepository';
 import { makeMeaning, makePhrase } from '../../test/factories';
 import type { ExamplePhrase, Meaning } from '../../types';
 

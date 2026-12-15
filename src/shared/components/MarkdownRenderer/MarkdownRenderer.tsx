@@ -1,9 +1,9 @@
 import { memo, type ReactNode } from 'react';
 
-interface MarkdownRendererProps {
+type MarkdownRendererProps = {
   children: string;
   inlineSuffix?: ReactNode;
-}
+};
 
 function parseInline(text: string): ReactNode {
   const boldRe = /\*\*(.+?)\*\*/d;

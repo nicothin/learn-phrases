@@ -11,7 +11,7 @@ import { Admin } from './pages/Admin/Admin';
 import { About } from './pages/About/About';
 import { Settings } from './pages/Settings/Settings';
 import { PageNotFound } from './pages/PageNotFound/PageNotFound';
-import { useUIStore } from './services/store/uiStore';
+import { useUIStore } from './services/store/useUIStore';
 import { MeaningFormModal } from './components/MeaningFormModal/MeaningFormModal';
 import { ExamplePhraseFormModal } from './components/ExamplePhraseFormModal/ExamplePhraseFormModal';
 import { ImportModal } from './components/ImportModal/ImportModal';

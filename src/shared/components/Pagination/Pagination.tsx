@@ -4,11 +4,11 @@ import { Icon } from '../Icon/Icon';
 
 import './Pagination.css';
 
-interface PaginationProps {
+type PaginationProps = {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
-}
+};
 
 export function Pagination({ currentPage, totalPages, onPageChange }: PaginationProps) {
   const handlePrev = () => onPageChange(currentPage - 1);

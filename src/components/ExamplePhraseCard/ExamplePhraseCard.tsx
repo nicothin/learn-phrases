@@ -4,10 +4,10 @@ import type { ExamplePhrase } from '../../types';
 
 import './ExamplePhraseCard.css';
 
-interface ExamplePhraseCardProps {
+type ExamplePhraseCardProps = {
   phrase: ExamplePhrase;
   onClick?: () => void;
-}
+};
 
 export function ExamplePhraseCard({ phrase, onClick }: ExamplePhraseCardProps) {
   const handleKeyDown = useCallback(

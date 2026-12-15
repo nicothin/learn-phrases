@@ -10,7 +10,7 @@ import {
   MultiSelect,
   type InputTextHandle,
 } from '@shared/components';
-import { useUIStore } from '../../services/store/uiStore';
+import { useUIStore } from '../../services/store/useUIStore';
 import { useStore } from '../../services/store';
 import { useMeaningForm } from './useMeaningForm';
 import {

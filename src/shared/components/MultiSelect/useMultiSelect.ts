@@ -2,13 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useDropdownPosition } from './useDropdownPosition';
 
-export interface MultiSelectOption {
+export type MultiSelectOption = {
   value: string;
   label: string;
   description?: string;
-}
+};
 
-export interface UseMultiSelectProps {
+export type UseMultiSelectProps = {
   options: MultiSelectOption[];
   value: string[];
   onChange: (value: string[]) => void;
@@ -17,7 +17,7 @@ export interface UseMultiSelectProps {
   searchThreshold?: number;
   debounceMs?: number;
   fallbackOptions?: MultiSelectOption[];
-}
+};
 
 export function useMultiSelect({
   options,

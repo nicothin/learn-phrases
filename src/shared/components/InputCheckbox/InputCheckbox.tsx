@@ -2,7 +2,7 @@ import { type ChangeEvent, type ReactNode, useState } from 'react';
 
 import './InputCheckbox.css';
 
-interface InputCheckboxProps {
+type InputCheckboxProps = {
   name: string;
   description?: string | ReactNode;
   checked?: boolean;
@@ -10,7 +10,7 @@ interface InputCheckboxProps {
   className?: string;
   onChange?: (value: boolean) => void;
   children?: ReactNode;
-}
+};
 
 export const InputCheckbox = ({
   name,

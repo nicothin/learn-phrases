@@ -5,7 +5,7 @@ import { Button } from '../Button/Button';
 
 import './Confirm.css';
 
-export interface ConfirmProps {
+export type ConfirmProps = {
   isOpen: boolean;
   title: string;
   message?: ReactNode;
@@ -14,7 +14,7 @@ export interface ConfirmProps {
   variant?: 'danger' | 'default';
   onConfirm: () => void;
   onCancel: () => void;
-}
+};
 
 export function Confirm({
   isOpen,
