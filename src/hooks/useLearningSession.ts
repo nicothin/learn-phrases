@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { indexPhrases, resolveItems } from '../domain/session';
 import { useStore } from '../services/store';
-import { useSessionStore } from '../services/store/sessionStore';
+import { useSessionStore } from '../services/store/useSessionStore';
 import type { LearningItem } from '../types';
 
 interface UseLearningSessionResult {

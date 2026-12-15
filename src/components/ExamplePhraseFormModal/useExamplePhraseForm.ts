@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import { findPhraseIdentityConflict } from '../../domain/identity';
 import { createPhrase, deletePhrase, updatePhrase } from '../../services/store/commands';
 import { useStore } from '../../services/store';
-import { useUIStore } from '../../services/store/uiStore';
+import { useUIStore } from '../../services/store/useUIStore';
 import { notification, NOTIFICATION_TYPE } from '../../services/notification';
 import { getErrorMessage } from '@shared/helpers';
 import type { ExamplePhrase } from '../../types';

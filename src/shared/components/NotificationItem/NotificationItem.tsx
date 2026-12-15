@@ -5,7 +5,7 @@ import './NotificationItem.css';
 
 import { Icon } from '../Icon/Icon';
 import { NOTIFICATION_TYPE } from '../../../services/notification/types';
-import { notificationStore } from '../../../services/notification/store';
+import { notificationStore } from '../../../services/notification/notificationStore';
 
 interface NotificationItemProps {
   id: number;

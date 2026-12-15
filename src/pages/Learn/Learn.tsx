@@ -3,7 +3,7 @@ import { Button, Icon, ProgressBar } from '@shared/components';
 import { resolveActiveIndex } from '../../domain/session';
 import { useLearningSession } from '../../hooks/useLearningSession';
 import { useLearningActions } from '../../hooks/useLearningActions';
-import { useSessionStore } from '../../services/store/sessionStore';
+import { useSessionStore } from '../../services/store/useSessionStore';
 import { CarouselSlider } from '../../components/CarouselSlider';
 import type { CarouselSliderHandle } from '../../components/CarouselSlider';
 import { LearningCard } from '../../components/LearningCard/LearningCard';

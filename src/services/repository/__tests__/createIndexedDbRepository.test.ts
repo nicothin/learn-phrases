@@ -1,5 +1,5 @@
 import { closeDB } from '../../db/connection';
-import { createIndexedDbRepository } from '../indexedDb';
+import { createIndexedDbRepository } from '../createIndexedDbRepository';
 import { defineRepositoryContract } from './repositoryContract';
 
 const DB_NAME = 'lp4';

@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import { findMeaningIdentityConflict } from '../../domain/identity';
 import { createMeaning, deleteMeaning, updateMeaning } from '../../services/store/commands';
 import { useStore } from '../../services/store';
-import { useUIStore } from '../../services/store/uiStore';
+import { useUIStore } from '../../services/store/useUIStore';
 import { notification, NOTIFICATION_TYPE } from '../../services/notification';
 import { getErrorMessage } from '@shared/helpers';
 import { DEFAULT_CEFR_LEVEL, DEFAULT_KNOWLEDGE_LEVEL, DEFAULT_POS } from '../../constants';

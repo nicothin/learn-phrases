@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Icon, MarkdownRenderer, Rating, Tag } from '@shared/components';
-import { useUIStore } from '../../services/store/uiStore';
+import { useUIStore } from '../../services/store/useUIStore';
 import { MAX_KNOWLEDGE_LEVEL, POS_LABELS } from '../../constants';
 import type { LearningItem } from '../../types';
 

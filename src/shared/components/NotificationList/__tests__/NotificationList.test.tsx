@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { NotificationList } from '../NotificationList';
-import { notificationStore } from '../../../../services/notification/store';
+import { notificationStore } from '../../../../services/notification/notificationStore';
 
 beforeEach(() => {
   const all = notificationStore.getSnapshot();

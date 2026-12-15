@@ -6,7 +6,7 @@ import {
 } from '../import';
 import type { ParsedMeaning } from '../import';
 import { findMeaningIdentityConflict, findPhraseIdentityConflict } from '../identity';
-import { createInMemoryRepository } from '../../services/repository/inMemory';
+import { createInMemoryRepository } from '../../services/repository/createInMemoryRepository';
 import { makeMeaning, makePhrase } from '../../test/factories';
 import type { ExportData } from '../../types';
 

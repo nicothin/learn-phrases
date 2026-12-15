@@ -1,6 +1,6 @@
 export { GIST_DESCRIPTION, GIST_FILE_NAME, GIST_URL_PREFIX } from './constants';
 export { GIST_ERROR_CODE, GistError, isGistError } from './errors';
-export { createGistApi } from './octokitGistApi';
+export { createGistApi } from './createGistApi';
 export { normalizeGistId } from './normalizeGistId';
 export { readBackupFromGist } from './readBackupFromGist';
 export { saveBackupToGist } from './saveBackupToGist';

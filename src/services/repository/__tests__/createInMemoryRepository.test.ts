@@ -1,4 +1,4 @@
-import { createInMemoryRepository } from '../inMemory';
+import { createInMemoryRepository } from '../createInMemoryRepository';
 import { defineRepositoryContract } from './repositoryContract';
 
 defineRepositoryContract({

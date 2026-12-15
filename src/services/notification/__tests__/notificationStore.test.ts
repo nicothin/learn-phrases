@@ -1,4 +1,4 @@
-import { notificationStore } from '../store';
+import { notificationStore } from '../notificationStore';
 
 beforeEach(() => {
   const all = notificationStore.getSnapshot();

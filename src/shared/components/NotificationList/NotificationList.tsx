@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import './NotificationList.css';
 
-import { notificationStore } from '../../../services/notification/store';
+import { notificationStore } from '../../../services/notification/notificationStore';
 import { NotificationItem } from '../NotificationItem/NotificationItem';
 
 export function NotificationList() {

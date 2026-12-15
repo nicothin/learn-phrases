@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { useStore } from '../../services/store';
-import { useUIStore } from '../../services/store/uiStore';
+import { useUIStore } from '../../services/store/useUIStore';
 import { deletePhrase } from '../../services/store/commands';
 import { MeaningCard } from '../../components/MeaningCard/MeaningCard';
 import { ExamplePhraseCard } from '../../components/ExamplePhraseCard/ExamplePhraseCard';

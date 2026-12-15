@@ -77,4 +77,4 @@ const useStore = create<StoreState>()((set, get) => ({
 
 export { useStore };
 export type { StoreState };
-export { useUIStore } from './uiStore';
+export { useUIStore } from './useUIStore';
