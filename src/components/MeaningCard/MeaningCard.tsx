@@ -1,14 +1,9 @@
 import { useCallback, type KeyboardEvent } from 'react';
 import { formatDateTime } from '@shared/helpers';
 import { MAX_KNOWLEDGE_LEVEL, POS_LABELS } from '../../constants';
-import type { Meaning } from '../../types';
+import type { MeaningCardProps } from './types';
 
 import './MeaningCard.css';
-
-type MeaningCardProps = {
-  meaning: Meaning;
-  onClick?: () => void;
-};
 
 export function MeaningCard({ meaning, onClick }: MeaningCardProps) {
   const handleKeyDown = useCallback(

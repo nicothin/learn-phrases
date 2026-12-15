@@ -1,19 +1,11 @@
 import { Component } from 'react';
-import type { ErrorInfo, PropsWithChildren } from 'react';
+import type { ErrorInfo } from 'react';
 
 import { Button } from '@shared/components';
 import { NOTIFICATION_TYPE, notification } from '../../services/notification';
+import type { ErrorBoundaryProps, ErrorBoundaryState } from './types';
 
 import './ErrorBoundary.css';
-
-type ErrorBoundaryProps = PropsWithChildren<{
-  /** Changing the key clears the captured error, e.g. on navigation. */
-  resetKey?: string;
-}>;
-
-type ErrorBoundaryState = {
-  error: Error | null;
-};
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = { error: null };

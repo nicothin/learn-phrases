@@ -1,17 +1,10 @@
-import { type KeyboardEvent, type ReactNode, useCallback, useRef } from 'react';
+import { type KeyboardEvent, useCallback, useRef } from 'react';
 
 import { formatDateTime, formatDatetimeLocal, parseDatetimeLocal } from '@shared/helpers';
 
-import './DatePicker.css';
+import type { DatePickerProps } from './types';
 
-type DatePickerProps = {
-  name: string;
-  value: number | undefined;
-  label?: string | ReactNode;
-  placeholder?: string;
-  className?: string;
-  onChange?: (value: number | undefined) => void;
-};
+import './DatePicker.css';
 
 const DIGIT_KEYS = new Set(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
 

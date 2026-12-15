@@ -1,7 +1,6 @@
 import { useEffect, useCallback } from 'react';
 import { useStore } from '../services/store';
-
-type Theme = 'light' | 'dark';
+import type { Theme } from './types';
 
 function getSystemTheme(): Theme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';

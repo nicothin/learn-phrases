@@ -1,4 +1,5 @@
-import { GIST_ERROR_CODE, GistError, isGistError } from './errors';
+import { GIST_ERROR_CODE } from './constants';
+import { GistError, isGistError } from './errors';
 
 const getStatus = (error: unknown): number | undefined => {
   if (error === null || typeof error !== 'object') return undefined;

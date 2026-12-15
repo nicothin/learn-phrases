@@ -1,17 +1,7 @@
-import type { ReactNode } from 'react';
-
 import './Tag.css';
 
 import { Icon } from '../Icon/Icon';
-
-export type TagProps = {
-  children: ReactNode;
-  onClick?: () => void;
-  onClose?: () => void;
-  disabled?: boolean;
-  className?: string;
-  [x: string]: unknown;
-};
+import type { TagProps } from './types';
 
 export function Tag({ children, onClick, onClose, disabled, className, ...rest }: TagProps) {
   const classes = [

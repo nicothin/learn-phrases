@@ -1,7 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { MultiSelect, type MultiSelectOption, type MultiSelectProps } from '../MultiSelect';
+import { MultiSelect } from '../MultiSelect';
+import type { MultiSelectOption, MultiSelectProps } from '../types';
 
 class ResizeObserverMock {
   observe() {}

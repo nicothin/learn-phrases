@@ -1,12 +1,6 @@
 import { MAX_KNOWLEDGE_LEVEL, MIN_KNOWLEDGE_LEVEL, MS_PER_DAY, REPEAT_INTERVALS_DAYS } from '../constants';
-import type { Meaning, MeaningPatch, PhrasePatch } from '../types';
-
-export type EvaluationResult = 'correct' | 'incorrect';
-
-type EvaluationPatch = {
-  meaningPatch: MeaningPatch;
-  phrasePatch: PhrasePatch;
-};
+import type { Meaning } from '../types';
+import type { EvaluationPatch, EvaluationResult } from './types';
 
 export const computeEvaluation = ({
   meaning,

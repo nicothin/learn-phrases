@@ -3,9 +3,7 @@ import type { ExportData } from '../../types';
 import { version } from '../../../package.json';
 import { formatTimestamp } from './helpers/formatTimestamp';
 
-export type ExportOptions = {
-  filenameSuffix?: string;
-};
+import type { ExportOptions } from './types';
 
 const buildFilename = (date: Date, filenameSuffix?: string): string => {
   const suffix = filenameSuffix ? `_${filenameSuffix}` : '';

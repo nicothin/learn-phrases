@@ -1,4 +1,4 @@
-import type { ImportPlan, ImportStats } from '../domain/import';
+import type { ImportPlan, ImportStats } from '../domain/types';
 import type { ExamplePhrase, Meaning } from '../types';
 
 let sequence = 0;

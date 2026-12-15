@@ -1,20 +1,6 @@
 import { MAX_KNOWLEDGE_LEVEL, SESSION_SIZE } from '../constants';
 import type { ExamplePhrase, LearningItem, Meaning, SelectedItem, Session } from '../types';
-
-type SessionSource = {
-  meanings: Meaning[];
-  phrasesById: Map<string, ExamplePhrase>;
-  now: number;
-  size?: number;
-};
-
-type ReconcileSource = {
-  session: Session;
-  meaningsById: Map<string, Meaning>;
-  phrasesById: Map<string, ExamplePhrase>;
-  now: number;
-  size?: number;
-};
+import type { ReconcileSource, SessionSource } from './types';
 
 const compareMeaningPriority = (a: Meaning, b: Meaning): number => {
   const byLastShown = (a.lastShowTimestamp ?? 0) - (b.lastShowTimestamp ?? 0);

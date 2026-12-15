@@ -1,13 +1,9 @@
-import { DomainError, ERROR_CODE } from '../../domain/errors';
+import { ERROR_CODE } from '../../domain/constants';
+import { DomainError } from '../../domain/errors';
 import { computeEvaluation } from '../../domain/evaluation';
-import type { ImportPlan, ImportResult } from '../../domain/import';
+import type { ImportPlan, ImportResult } from '../../domain/types';
 import type { ExamplePhrase, Meaning, MeaningPatch, PhrasePatch } from '../../types';
-import type { EntityRepository, MeaningDraft, PhraseDraft } from './types';
-
-type RepositorySeed = {
-  meanings?: Meaning[];
-  phrases?: ExamplePhrase[];
-};
+import type { EntityRepository, MeaningDraft, PhraseDraft, RepositorySeed } from './types';
 
 const clone = <T>(value: T): T => structuredClone(value);
 

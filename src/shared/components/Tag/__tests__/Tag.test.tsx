@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Tag, type TagProps } from '../Tag';
+import { Tag } from '../Tag';
+import type { TagProps } from '../types';
 
 function setup(props?: Partial<TagProps>) {
   return { user: userEvent.setup(), ...render(<Tag {...props}>Hello</Tag>) };

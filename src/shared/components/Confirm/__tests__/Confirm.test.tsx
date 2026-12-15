@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Confirm, type ConfirmProps } from '../Confirm';
+import { Confirm } from '../Confirm';
+import type { ConfirmProps } from '../types';
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {

@@ -4,7 +4,7 @@ import {
   planBackupImport,
   planImport,
 } from '../import';
-import type { ParsedMeaning } from '../import';
+import type { ParsedMeaning } from '../types';
 import { findMeaningIdentityConflict, findPhraseIdentityConflict } from '../identity';
 import { createInMemoryRepository } from '../../services/repository/createInMemoryRepository';
 import { makeMeaning, makePhrase } from '../../test/factories';

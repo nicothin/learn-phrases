@@ -1,17 +1,9 @@
 import { useState } from 'react';
 
 import { Icon } from '../Icon/Icon';
+import type { RatingProps } from './types';
 
 import './Rating.css';
-
-type RatingProps = {
-  minLevel?: number;
-  maxLevel?: number;
-  level?: number;
-  label?: string;
-  className?: string;
-  onChange?: (level: number) => void;
-};
 
 export function Rating({ minLevel = 1, maxLevel = 10, level = 0, label, className, onChange }: RatingProps) {
   const [hoverLevel, setHoverLevel] = useState(0);

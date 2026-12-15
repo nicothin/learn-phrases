@@ -1,9 +1,10 @@
+import type { Migration } from './types';
+
 const DB_NAME = 'lp4';
 const DB_VERSION = 1;
 
 const STORE_NAMES = ['meanings', 'phrases', 'settings'] as const;
 
-type Migration = (db: IDBDatabase, tx: IDBTransaction) => void;
 
 // Schema is still version 1 (Q4: no bulk legacy repair). New migrations are
 // added here when the schema changes.

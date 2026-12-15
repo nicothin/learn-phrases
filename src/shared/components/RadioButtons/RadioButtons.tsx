@@ -1,29 +1,8 @@
-import { type ReactNode } from 'react';
+import type { CellWidth, RadioButtonsProps } from './types';
 
 import './RadioButtons.css';
 
 const DEFAULT_MIN_CELL_WIDTH = '120px';
-
-type RadioOption = {
-  value: string;
-  label: string;
-  disabled?: boolean;
-};
-
-type CellWidth = {
-  min: string;
-  max?: string;
-};
-
-type RadioButtonsProps = {
-  name: string;
-  value: string;
-  options: RadioOption[];
-  label?: string | ReactNode;
-  cellWidth?: string | CellWidth;
-  className?: string;
-  onChange?: (value: string) => void;
-};
 
 function resolveCellWidth(cellWidth: string | CellWidth | undefined): string {
   if (!cellWidth || typeof cellWidth === 'string') {

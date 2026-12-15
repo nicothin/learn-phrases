@@ -1,20 +1,9 @@
-import { type ReactNode, useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 
 import './Modal.css';
 
 import { Icon } from '../Icon/Icon';
-
-export type ModalProps = {
-  children: ReactNode;
-  onClose?: () => void;
-  isOpen?: boolean;
-  closable?: boolean;
-  closeOnBackdropClick?: boolean;
-  className?: string;
-  contentClassName?: string;
-  actions?: ReactNode;
-  title?: ReactNode;
-};
+import type { ModalProps } from './types';
 
 let openCount = 0;
 

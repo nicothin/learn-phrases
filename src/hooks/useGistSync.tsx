@@ -5,8 +5,7 @@ import { getExportJson } from '../services/fileService';
 import { NOTIFICATION_TYPE, notification } from '../services/notification';
 import { useStore } from '../services/store';
 import { getErrorMessage } from '@shared/helpers';
-
-type PendingAction = 'save' | 'load' | null;
+import type { PendingAction } from './types';
 
 const notifyError = (text: string, error: unknown): void => {
   notification.add({

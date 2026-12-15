@@ -1,10 +1,5 @@
 import { Button, Icon } from '@shared/components';
-
-type AddEntityButtonProps = {
-  onClick: () => void;
-  label: string;
-  className?: string;
-};
+import type { AddEntityButtonProps } from './types';
 
 export function AddEntityButton({ onClick, label, className }: AddEntityButtonProps) {
   return (

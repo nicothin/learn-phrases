@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { GIST_ERROR_CODE } from '../errors';
+import { GIST_ERROR_CODE } from '../constants';
 import { createGistApi } from '../createGistApi';
 
 const { requestMock } = vi.hoisted(() => ({ requestMock: vi.fn() }));

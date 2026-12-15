@@ -1,6 +1,4 @@
-import type { NotificationItem, NotificationPayload } from './types';
-
-type Listener = () => void;
+import type { Listener, NotificationItem, NotificationPayload } from './types';
 
 let nextId = 1;
 let notifications: NotificationItem[] = [];

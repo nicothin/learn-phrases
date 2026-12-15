@@ -1,9 +1,4 @@
-export const ERROR_CODE = {
-  VALIDATION: 'validation',
-  NOT_FOUND: 'not_found',
-} as const;
-
-export type ErrorCode = (typeof ERROR_CODE)[keyof typeof ERROR_CODE];
+import type { ErrorCode } from './types';
 
 export class DomainError extends Error {
   readonly code: ErrorCode;

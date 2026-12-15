@@ -1,64 +1,24 @@
 import { DEFAULT_KNOWLEDGE_LEVEL } from '../constants';
-import type {
-  CefrLevel,
-  ExamplePhrase,
-  ExportData,
-  Meaning,
-  MeaningPatch,
-  PartOfSpeech,
-  PhrasePatch,
-} from '../types';
+import type { ExamplePhrase, Meaning, MeaningPatch } from '../types';
+import { IMPORT_ERROR_CODE } from './constants';
 import { meaningIdentityKey, normalizeWhitespace, phraseIdentityKey } from './normalize';
-
-export type ParsedExample = {
-  text: string;
-  translation: string;
-};
-
-export type ParsedMeaning = {
-  lemma: string;
-  translation: string;
-  description?: string;
-  pos: PartOfSpeech;
-  cefrLevel: CefrLevel;
-  examples: ParsedExample[];
-};
-
-export const IMPORT_ERROR_CODE = {
-  PARSE: 'parse',
-  VALIDATION: 'validation',
-  DUPLICATE_ID: 'duplicate_id',
-  NOT_FOUND: 'not_found',
-  UNKNOWN: 'unknown',
-} as const;
-
-export type ImportErrorCode = (typeof IMPORT_ERROR_CODE)[keyof typeof IMPORT_ERROR_CODE];
-
-export type ImportError = {
-  code: ImportErrorCode;
-  message: string;
-  blockIndex?: number;
-  rawText?: string;
-  details?: string;
-};
+import type {
+  ImportError,
+  ImportErrorCode,
+  ImportPlan,
+  ImportStats,
+  MeaningPatchEntry,
+  PhrasePatchEntry,
+  PlanBackupImportArgs,
+  PlanImportArgs,
+  VersionCheckResult,
+} from './types';
 
 export const makeImportError = (
   code: ImportErrorCode,
   message: string,
   fields?: Omit<ImportError, 'code' | 'message'>,
 ): ImportError => ({ code, message, ...fields });
-
-export type ImportStats = {
-  created: number;
-  merged: number;
-  phrasesCreated: number;
-  phrasesReused: number;
-  translationConflicts: number;
-};
-
-export type ImportResult = ImportStats & {
-  errors: ImportError[];
-};
 
 export const formatImportSummary = ({
   created,
@@ -69,34 +29,6 @@ export const formatImportSummary = ({
   `${created} meaning(s) created, ${merged} merged, `
   + `${phrasesCreated} phrase(s) created, ${phrasesReused} reused`
 );
-
-export type MeaningPatchEntry = {
-  id: string;
-  patch: MeaningPatch;
-  addExampleIds?: string[];
-};
-
-export type PhrasePatchEntry = {
-  id: string;
-  patch: PhrasePatch;
-};
-
-export type ImportPlan = {
-  meaningsToCreate: Meaning[];
-  meaningsToPatch: MeaningPatchEntry[];
-  phrasesToCreate: ExamplePhrase[];
-  phrasesToPatch: PhrasePatchEntry[];
-  stats: ImportStats;
-  errors: ImportError[];
-};
-
-type PlanImportArgs = {
-  entries: ParsedMeaning[];
-  currentMeanings: Meaning[];
-  currentPhrases: ExamplePhrase[];
-  createId?: () => string;
-  now?: number;
-};
 
 const emptyStats = (): ImportStats => ({
   created: 0,
@@ -242,12 +174,6 @@ export const planImport = ({
   };
 };
 
-type PlanBackupImportArgs = {
-  data: ExportData;
-  currentMeanings: Meaning[];
-  currentPhrases: ExamplePhrase[];
-};
-
 const splitPatch = <T extends { id: string }>(entity: T): Omit<T, 'id'> => {
   const { id: _id, ...patch } = entity;
   void _id;
@@ -338,11 +264,6 @@ export const planBackupImport = ({
     stats,
     errors,
   };
-};
-
-export type VersionCheckResult = {
-  ok: boolean;
-  message?: string;
 };
 
 const parseMajor = (version: string): number | null => {

@@ -1,11 +1,11 @@
+import { IMPORT_ERROR_CODE } from '../../domain/constants';
 import {
-  IMPORT_ERROR_CODE,
   checkVersionCompatibility,
   formatImportSummary,
   makeImportError,
   planBackupImport,
 } from '../../domain/import';
-import type { ImportError } from '../../domain/import';
+import type { ImportError } from '../../domain/types';
 import type { Log } from '../../types';
 import { version } from '../../../package.json';
 import { exportBackup } from '../fileService';

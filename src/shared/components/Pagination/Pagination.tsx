@@ -1,14 +1,9 @@
 import { type ChangeEvent } from 'react';
 
 import { Icon } from '../Icon/Icon';
+import type { PaginationProps } from './types';
 
 import './Pagination.css';
-
-type PaginationProps = {
-  currentPage: number;
-  totalPages: number;
-  onPageChange: (page: number) => void;
-};
 
 export function Pagination({ currentPage, totalPages, onPageChange }: PaginationProps) {
   const handlePrev = () => onPageChange(currentPage - 1);

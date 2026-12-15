@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 import { evaluate } from '../services/store/commands';
 import { NOTIFICATION_TYPE, notification } from '../services/notification';
 import { getErrorMessage } from '@shared/helpers';
-import type { EvaluationResult } from '../domain/evaluation';
+import type { EvaluationResult } from '../domain/types';
 import type { LearningItem } from '../types';
 
 export const useLearningActions = (item: LearningItem | null) => {

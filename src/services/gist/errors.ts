@@ -1,14 +1,4 @@
-export const GIST_ERROR_CODE = {
-  AUTH: 'auth',
-  FORBIDDEN: 'forbidden',
-  NOT_FOUND: 'not_found',
-  FILE_NOT_FOUND: 'file_not_found',
-  RESPONSE: 'response',
-  NETWORK: 'network',
-  UNKNOWN: 'unknown',
-} as const;
-
-export type GistErrorCode = (typeof GIST_ERROR_CODE)[keyof typeof GIST_ERROR_CODE];
+import type { GistErrorCode } from './types';
 
 export class GistError extends Error {
   readonly code: GistErrorCode;

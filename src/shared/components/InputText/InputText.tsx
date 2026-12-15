@@ -1,27 +1,8 @@
-import { type ChangeEvent, type ReactNode, useEffect, useRef, useState, forwardRef, useImperativeHandle } from 'react';
+import { type ChangeEvent, useEffect, useRef, useState, forwardRef, useImperativeHandle } from 'react';
+
+import type { InputTextHandle, InputTextProps } from './types';
 
 import './InputText.css';
-
-type InputTextProps = {
-  name: string;
-  size?: 'lg';
-  label?: string;
-  description?: string | ReactNode;
-  value?: string;
-  defaultValue?: string;
-  placeholder?: string;
-  className?: string;
-  errorMessage?: string | ReactNode;
-  required?: boolean;
-  checkValidity?: boolean;
-  standard?: boolean;
-  onChange?: (value: string) => void;
-  maxLength?: number;
-};
-
-export type InputTextHandle = {
-  focus: () => void;
-};
 
 const adjustTextareaHeight = (element: HTMLTextAreaElement) => {
   element.style.height = 'auto';
