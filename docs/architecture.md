@@ -100,7 +100,9 @@ No `types/` or `constants/` subdirectories: those are files. `helpers/` is the o
 
 Rules and exceptions are in `AGENTS.md`, section "File and Resource Placement". The short version: file name matches the single export, `type` over `interface`, named props, `constants.ts` never imports `types.ts`, and global vocabulary stays in `src/types.ts` and `src/constants.ts`.
 
-Migration status: the rules apply to new code today. The older modules still keep some props types and private constants inside component files; they move module by module, in separate PRs, without changing behaviour.
+Migration status: components, pages, hooks, services and the domain keep their named types in a local `types.ts` next to the code. Constants and helpers are still being extracted module by module: a private value used by one file stays in that file, a value shared inside the module moves to a local `constants.ts`, and helper functions move to `helpers/`.
+
+A type derived from a constant (`(typeof CONST)[keyof typeof CONST]`) lives in `types.ts` and imports the constant from `constants.ts`; the opposite direction is never allowed.
 
 ## Code conventions
 
