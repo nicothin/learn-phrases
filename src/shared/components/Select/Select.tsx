@@ -2,12 +2,12 @@ import { type ChangeEvent, type ReactNode, useState } from 'react';
 
 import './Select.css';
 
-export interface SelectOption {
+export type SelectOption = {
   value: string;
   label: string | ReactNode;
-}
+};
 
-interface SelectFormProps {
+type SelectFormProps = {
   name: string;
   label?: string;
   description?: string | ReactNode;
@@ -16,7 +16,7 @@ interface SelectFormProps {
   className?: string;
   onChange?: (value: SelectOption['value']) => void;
   children?: ReactNode;
-}
+};
 
 export const Select = ({
   name,

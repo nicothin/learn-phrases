@@ -4,7 +4,7 @@ import './Modal.css';
 
 import { Icon } from '../Icon/Icon';
 
-export interface ModalProps {
+export type ModalProps = {
   children: ReactNode;
   onClose?: () => void;
   isOpen?: boolean;
@@ -14,7 +14,7 @@ export interface ModalProps {
   contentClassName?: string;
   actions?: ReactNode;
   title?: ReactNode;
-}
+};
 
 let openCount = 0;
 

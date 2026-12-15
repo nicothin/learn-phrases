@@ -2,7 +2,7 @@ import { type ChangeEvent, type ReactNode, useEffect, useRef, useState, forwardR
 
 import './InputText.css';
 
-interface InputTextProps {
+type InputTextProps = {
   name: string;
   size?: 'lg';
   label?: string;
@@ -17,7 +17,7 @@ interface InputTextProps {
   standard?: boolean;
   onChange?: (value: string) => void;
   maxLength?: number;
-}
+};
 
 export type InputTextHandle = {
   focus: () => void;

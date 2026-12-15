@@ -10,7 +10,7 @@ const DEFAULT_SETTINGS: UserSettings = {
   preferredTheme: 'system',
 };
 
-interface StoreState {
+type StoreState = {
   meanings: Record<string, Meaning>;
   phrases: Record<string, ExamplePhrase>;
   settings: UserSettings;
@@ -21,7 +21,7 @@ interface StoreState {
   updateSettings: (settings: Partial<UserSettings>) => Promise<void>;
   getMeaningById: (id: string) => Meaning | undefined;
   getPhraseById: (id: string) => ExamplePhrase | undefined;
-}
+};
 
 const useStore = create<StoreState>()((set, get) => ({
   meanings: {},

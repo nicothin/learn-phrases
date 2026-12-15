@@ -8,7 +8,7 @@ import { useMultiSelect, type MultiSelectOption } from './useMultiSelect';
 
 export type { MultiSelectOption };
 
-export interface MultiSelectProps {
+export type MultiSelectProps = {
   name: string;
   label?: string;
   description?: string | ReactNode;
@@ -27,7 +27,7 @@ export interface MultiSelectProps {
   searchHint?: string;
   onTagClick?: (value: string) => void;
   autoComplete?: string;
-}
+};
 
 export function MultiSelect({
   name,

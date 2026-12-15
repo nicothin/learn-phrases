@@ -4,14 +4,14 @@ import { Icon } from '../Icon/Icon';
 
 import './Rating.css';
 
-interface RatingProps {
+type RatingProps = {
   minLevel?: number;
   maxLevel?: number;
   level?: number;
   label?: string;
   className?: string;
   onChange?: (level: number) => void;
-}
+};
 
 export function Rating({ minLevel = 1, maxLevel = 10, level = 0, label, className, onChange }: RatingProps) {
   const [hoverLevel, setHoverLevel] = useState(0);

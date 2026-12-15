@@ -3,9 +3,9 @@ import type { UserSettings } from '../../types';
 
 const SETTINGS_ID = 'user_settings';
 
-interface SettingsRecord extends UserSettings {
+type SettingsRecord = UserSettings & {
   id: string;
-}
+};
 
 const getSettings = async function(): Promise<SettingsRecord | undefined> {
   return get<SettingsRecord>('settings', SETTINGS_ID);

@@ -4,14 +4,14 @@ import { formatDateTime, formatDatetimeLocal, parseDatetimeLocal } from '@shared
 
 import './DatePicker.css';
 
-interface DatePickerProps {
+type DatePickerProps = {
   name: string;
   value: number | undefined;
   label?: string | ReactNode;
   placeholder?: string;
   className?: string;
   onChange?: (value: number | undefined) => void;
-}
+};
 
 const DIGIT_KEYS = new Set(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
 

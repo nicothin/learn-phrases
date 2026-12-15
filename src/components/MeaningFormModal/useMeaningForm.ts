@@ -15,12 +15,12 @@ const DEFAULTS: Partial<Meaning> = {
   exampleIds: [],
 };
 
-interface FormErrors {
+type FormErrors = {
   lemma?: string;
   translation?: string;
-}
+};
 
-interface UseMeaningFormResult {
+type UseMeaningFormResult = {
   formData: Partial<Meaning>;
   errors: FormErrors;
   isSubmitting: boolean;
@@ -29,7 +29,7 @@ interface UseMeaningFormResult {
   handleFieldChange: <K extends keyof Meaning>(field: K, value: Meaning[K]) => void;
   handleSave: () => Promise<void>;
   handleDelete: () => Promise<void>;
-}
+};
 
 export function useMeaningForm(initial: Partial<Meaning>): UseMeaningFormResult {
   const [formData, setFormData] = useState<Partial<Meaning>>(() => ({

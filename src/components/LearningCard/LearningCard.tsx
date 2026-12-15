@@ -8,11 +8,11 @@ import './LearningCard.css';
 
 export type LearningCardMode = 'direct' | 'reverse' | 'mixed';
 
-interface LearningCardProps {
+type LearningCardProps = {
   item: LearningItem;
   mode?: LearningCardMode;
   evaluation?: 'correct' | 'incorrect' | null;
-}
+};
 
 export function LearningCard({ item, mode = 'direct', evaluation }: LearningCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);

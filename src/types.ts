@@ -2,16 +2,16 @@ import type { CefrLevel, KnowledgeLevel, PartOfSpeech } from './constants';
 
 export type { CefrLevel, KnowledgeLevel, PartOfSpeech };
 
-export interface ExamplePhrase {
+export type ExamplePhrase = {
   id: string;
   text: string;
   textDescription?: string;
   translation: string;
   translationDescription?: string;
   lastShownTimestamp?: number;
-}
+};
 
-export interface Meaning {
+export type Meaning = {
   id: string;
   lemma: string;
   translation: string;
@@ -22,7 +22,7 @@ export interface Meaning {
   knowledgeLvl: KnowledgeLevel;
   showAfterTimestamp?: number;
   lastShowTimestamp?: number;
-}
+};
 
 export type MeaningPatch = Partial<Omit<Meaning, 'id'>>;
 
@@ -41,28 +41,28 @@ export type Session = {
 };
 
 /** Resolved view for UI; built in render, never stored in a session. */
-export interface LearningItem {
+export type LearningItem = {
   meaning: Meaning;
   phrase: ExamplePhrase;
-}
+};
 
-export interface UserSettings {
+export type UserSettings = {
   githubToken: string;
   gistId: string;
   preferredTheme: 'light' | 'dark' | 'system';
-}
+};
 
-export interface ExportData {
+export type ExportData = {
   meta: {
     version: string;
     kind?: 'backup';
   };
   meanings: Meaning[];
   phrases: ExamplePhrase[];
-}
+};
 
-export interface Log {
+export type Log = {
   type: 'ERROR';
   message: string;
   details?: string;
-}
+};

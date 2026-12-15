@@ -4,18 +4,18 @@ import './RadioButtons.css';
 
 const DEFAULT_MIN_CELL_WIDTH = '120px';
 
-interface RadioOption {
+type RadioOption = {
   value: string;
   label: string;
   disabled?: boolean;
-}
+};
 
-interface CellWidth {
+type CellWidth = {
   min: string;
   max?: string;
-}
+};
 
-interface RadioButtonsProps {
+type RadioButtonsProps = {
   name: string;
   value: string;
   options: RadioOption[];
@@ -23,7 +23,7 @@ interface RadioButtonsProps {
   cellWidth?: string | CellWidth;
   className?: string;
   onChange?: (value: string) => void;
-}
+};
 
 function resolveCellWidth(cellWidth: string | CellWidth | undefined): string {
   if (!cellWidth || typeof cellWidth === 'string') {

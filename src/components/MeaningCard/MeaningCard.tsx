@@ -5,10 +5,10 @@ import type { Meaning } from '../../types';
 
 import './MeaningCard.css';
 
-interface MeaningCardProps {
+type MeaningCardProps = {
   meaning: Meaning;
   onClick?: () => void;
-}
+};
 
 export function MeaningCard({ meaning, onClick }: MeaningCardProps) {
   const handleKeyDown = useCallback(

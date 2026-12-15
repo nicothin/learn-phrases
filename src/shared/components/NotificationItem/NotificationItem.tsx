@@ -7,13 +7,13 @@ import { Icon } from '../Icon/Icon';
 import { NOTIFICATION_TYPE } from '../../../services/notification/types';
 import { notificationStore } from '../../../services/notification/notificationStore';
 
-interface NotificationItemProps {
+type NotificationItemProps = {
   id: number;
   text: string;
   description?: string | ReactNode;
   type?: string;
   duration?: number;
-}
+};
 
 export function NotificationItem({ id, text, description, type, duration }: NotificationItemProps) {
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
