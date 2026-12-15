@@ -1,10 +1,10 @@
 {
   "name": "lp4",
   "private": true,
-  "version": "4.1.12",
+  "version": "4.1.13",
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": "^24"
   },
   "scripts": {
     "start": "vite",

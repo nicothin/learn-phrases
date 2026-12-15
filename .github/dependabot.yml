@@ -9,6 +9,10 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    ignore:
+      # Node types must match the runtime pinned in .nvmrc and engines.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       npm-minor-and-patch:
         applies-to: version-updates
